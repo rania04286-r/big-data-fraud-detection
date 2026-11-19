@@ -1,0 +1,4 @@
+split,rows,frauds,fraud_pct,first_step,last_step
+train,6061807,5561,0.0917,1,500
+validation,209984,1286,0.6124,501,620
+test,90829,1366,1.5039,621,743
