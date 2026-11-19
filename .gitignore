@@ -1,0 +1,23 @@
+# --- Large data: GitHub rejects files over 100 MB and the PaySim CSV is ~470 MB ---
+data/raw/
+data/processed/
+data/streaming_input/
+
+# --- Spark / model outputs (regenerate by re-running the scripts) ---
+models/
+checkpoints/
+metastore_db/
+spark-warehouse/
+derby.log
+
+# --- Python ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
