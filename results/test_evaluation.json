@@ -1,0 +1,64 @@
+{
+  "note": "Scored once on the untouched test split. Model and thresholds were chosen on validation.",
+  "selected_model": "random_forest",
+  "test_rows": 90829,
+  "test_fraud": 1366,
+  "test_fraud_rate": 0.015039249578878993,
+  "validation_fraud_rate": 0.006124276135324596,
+  "test": {
+    "logistic_regression": {
+      "threshold_from_validation": 0.9615581596459946,
+      "pr_auc": 0.8522887124452669,
+      "roc_auc": 0.996382993933103,
+      "precision": 0.8560411311053985,
+      "recall": 0.7313323572474377,
+      "f1": 0.7887879984208448,
+      "false_alarm_rate": 0.0018778712987492037,
+      "tp": 999,
+      "fp": 168,
+      "fn": 367,
+      "tn": 89295
+    },
+    "random_forest": {
+      "threshold_from_validation": 0.5758893764512799,
+      "pr_auc": 0.9999994642777024,
+      "roc_auc": 0.9999999918171264,
+      "precision": 1.0,
+      "recall": 0.9978038067349927,
+      "f1": 0.9989006962257236,
+      "false_alarm_rate": 0.0,
+      "tp": 1363,
+      "fp": 0,
+      "fn": 3,
+      "tn": 89463
+    }
+  },
+  "validation": {
+    "logistic_regression": {
+      "threshold": 0.9615581596459946,
+      "precision": 0.7626182965299685,
+      "recall": 0.7519440124416796,
+      "f1": 0.7572435395458106,
+      "tp": 967,
+      "fp": 301,
+      "fn": 319,
+      "tn": 208397,
+      "pr_auc": 0.7867135625294254,
+      "roc_auc": 0.996973040225537,
+      "train_seconds": 17.8
+    },
+    "random_forest": {
+      "threshold": 0.5758893764512799,
+      "precision": 0.9992229992229992,
+      "recall": 1.0,
+      "f1": 0.9996113486202877,
+      "tp": 1286,
+      "fp": 1,
+      "fn": 0,
+      "tn": 208697,
+      "pr_auc": 0.9999975808481496,
+      "roc_auc": 0.9999999850960722,
+      "train_seconds": 95.0
+    }
+  }
+}
