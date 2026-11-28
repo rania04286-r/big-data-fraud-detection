@@ -1,0 +1,42 @@
+{
+  "selection_metric": "validation PR-AUC",
+  "selected_model": "random_forest",
+  "validation_fraud_rate": 0.006124276135324596,
+  "class_weights": {
+    "fraud": 545.0285020679734,
+    "normal": 0.5004591127903325
+  },
+  "random_forest_settings": {
+    "numTrees": 50,
+    "maxDepth": 8,
+    "subsamplingRate": 0.1
+  },
+  "models": {
+    "logistic_regression": {
+      "threshold": 0.9615581596459946,
+      "precision": 0.7626182965299685,
+      "recall": 0.7519440124416796,
+      "f1": 0.7572435395458106,
+      "tp": 967,
+      "fp": 301,
+      "fn": 319,
+      "tn": 208397,
+      "pr_auc": 0.7867135625294254,
+      "roc_auc": 0.996973040225537,
+      "train_seconds": 17.8
+    },
+    "random_forest": {
+      "threshold": 0.5758893764512799,
+      "precision": 0.9992229992229992,
+      "recall": 1.0,
+      "f1": 0.9996113486202877,
+      "tp": 1286,
+      "fp": 1,
+      "fn": 0,
+      "tn": 208697,
+      "pr_auc": 0.9999975808481496,
+      "roc_auc": 0.9999999850960722,
+      "train_seconds": 95.0
+    }
+  }
+}
