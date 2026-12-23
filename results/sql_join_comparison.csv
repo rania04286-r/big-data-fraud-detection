@@ -1,0 +1,3 @@
+variant,join_strategy,seconds_one_run,matched_rows,small_side_rows
+shuffle_forced,SortMergeJoin,2.23,1,4097
+broadcast_hint,BroadcastHashJoin,1.63,1,4097

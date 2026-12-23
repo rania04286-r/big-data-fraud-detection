@@ -13,6 +13,13 @@ results/baseline_benchmark_last.json.
 
 Reads : data/raw/PS_20174392719_1491204439457_log.csv
 Writes: data/processed/medallion/{bronze, quarantine, silver, gold, gold_fraud_by_type_day}
+
+Phase 2 experiment (optional second argument), the "Gold partitioning fix" from the Phase 1 proposal:
+    spark-submit --master "local[4]" --driver-memory 5g src/10_medallion_benchmark.py <csv path> roundrobin
+The default mode "split" is the baseline (repartition by the 3-valued column split). The mode "roundrobin"
+repartitions Gold into 8 equal partitions before writing. It writes to its OWN folder
+(data/processed/medallion_roundrobin) and its OWN log (results/gold_experiment.csv), so the baseline layers
+and results/baseline_benchmark.csv are never touched.
 """
 import csv
 import json
@@ -27,11 +34,19 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StructType, StructField, IntegerType, DoubleType, StringType
 
 CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "data/raw/PS_20174392719_1491204439457_log.csv"
-ROOT = "data/processed/medallion"
+GOLD_MODE = sys.argv[2] if len(sys.argv) > 2 else "split"   # "split" = baseline, "roundrobin" = Phase 2 experiment
+if GOLD_MODE not in ("split", "roundrobin"):
+    raise SystemExit("Second argument must be 'split' (baseline) or 'roundrobin' (experiment).")
+GOLD_RR_PARTITIONS = 8                                      # same number as SKEW_PARTITIONS, fixed for every core count
+ROOT = "data/processed/medallion" if GOLD_MODE == "split" else "data/processed/medallion_roundrobin"
 BRONZE, QUARANTINE, SILVER = f"{ROOT}/bronze", f"{ROOT}/quarantine", f"{ROOT}/silver"
 GOLD, GOLD_AGG = f"{ROOT}/gold", f"{ROOT}/gold_fraud_by_type_day"
 NAIVE_SILVER = "/tmp/silver_naive_experiment"     # lives inside the container only, not on your disk
-LOG_CSV, LOG_JSON, SPLIT_CSV = "results/baseline_benchmark.csv", "results/baseline_benchmark_last.json", "results/split_summary.csv"
+if GOLD_MODE == "split":
+    LOG_CSV, LOG_JSON = "results/baseline_benchmark.csv", "results/baseline_benchmark_last.json"
+else:
+    LOG_CSV, LOG_JSON = "results/gold_experiment.csv", "results/gold_experiment_last.json"
+SPLIT_CSV = "results/split_summary.csv"
 
 TRAIN_END_STEP, VAL_END_STEP = 500, 620           # same chronological split as 03_prepare_features.py
 SKEW_PARTITIONS = 8
@@ -44,7 +59,8 @@ sc = spark.sparkContext
 sc.setLogLevel("ERROR")
 CORES = sc.defaultParallelism                      # = N for --master local[N]
 SHUFFLE_PARTS = spark.conf.get("spark.sql.shuffle.partitions")
-print(f"\nMaster: {sc.master} | cores: {CORES} | shuffle partitions: {SHUFFLE_PARTS} | "
+print(f"\nGold mode: {GOLD_MODE}" + ("" if GOLD_MODE == "split" else f" ({GOLD_RR_PARTITIONS} round-robin partitions) -> {ROOT}"))
+print(f"Master: {sc.master} | cores: {CORES} | shuffle partitions: {SHUFFLE_PARTS} | "
       f"driver memory: {spark.conf.get('spark.driver.memory', '1g (default)')}")
 
 
@@ -222,7 +238,10 @@ def gold():
           .withColumn("dest_amount_sum_24h", F.coalesce(F.sum("amount").over(w), F.lit(0.0)))
           .withColumn("split", F.when(F.col("step") <= TRAIN_END_STEP, "train")
                                 .when(F.col("step") <= VAL_END_STEP, "validation").otherwise("test")))
-    (g.repartition("split").write.mode("overwrite").option("maxRecordsPerFile", 1_500_000)
+    # Baseline: hash-partition by the 3-valued column 'split' (about 95 percent of the rows are 'train', so one
+    # task gets most of the work). Experiment: 8 equal round-robin partitions.
+    to_write = g.repartition("split") if GOLD_MODE == "split" else g.repartition(GOLD_RR_PARTITIONS)
+    (to_write.write.mode("overwrite").option("maxRecordsPerFile", 1_500_000)
       .partitionBy("split").parquet(GOLD))
     s.createOrReplaceTempView("silver")
     spark.sql(AGG_SQL).coalesce(1).write.mode("overwrite").parquet(GOLD_AGG)
@@ -314,6 +333,9 @@ record = {
     "pipeline_shuffle_write_bytes": shuffle_w, "pipeline_shuffle_read_bytes": shuffle_r,
     "pipeline_disk_spill_bytes": spill_d, "pipeline_memory_spilled_bytes": spill_m,
 }
+if GOLD_MODE != "split":
+    record["gold_mode"] = GOLD_MODE                 # only in the experiment log, so the baseline header is unchanged
+    record["gold_partitions"] = GOLD_RR_PARTITIONS
 for r in skew_rows:
     key = "skew_" + "".join(c if c.isalnum() else "_" for c in r["strategy"]).strip("_")
     record[key] = r["skew_ratio_max_over_mean"]

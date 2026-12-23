@@ -1,0 +1,12 @@
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{14mm}ZZZZZ@{}}
+\toprule
+\textbf{Cores} & \textbf{Gold, split (s)} & \textbf{Gold, round-robin (s)} & \textbf{Gold speedup} & \textbf{Gold files} & \textbf{End to end (s)}\\
+\midrule
+1 & 41.19 & 62.13 & 0.66 & 7 / 24 & 148.79 / 151.95\\
+2 & 46.55 & 33.45 & 1.39 & 7 / 24 & 110.49 / 103.03\\
+4 & 47.00 & 31.16 & 1.51 & 7 / 24 & 92.96 / 74.88\\
+\bottomrule
+\end{tabularx}}
+
+Gold speedup is the split time divided by the round-robin time (above 1 means round-robin is faster). Gold files and end to end show split / round-robin. One run per setting.

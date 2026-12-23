@@ -1,0 +1,3 @@
+version,rows,sum_of_counts,sum_of_amounts,same_as_gold
+sql_window,6362620,6754158,1908533780633.1,True
+gold_dataframe_window,6362620,6754158,1908533780633.17,True

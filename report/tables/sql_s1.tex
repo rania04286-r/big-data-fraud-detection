@@ -1,0 +1,14 @@
+\textbf{S1, fraud by transaction type} (full data, \file{07\_sql\_analyses}):
+
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{30mm}ZZZZ@{}}
+\toprule
+\textbf{Type} & \textbf{Transactions} & \textbf{Frauds} & \textbf{Fraud (\%)} & \textbf{Average amount}\\
+\midrule
+\col{CASH\_OUT} & 2,237,500 & 4,116 & 0.1840 & 176,273.96\\
+\col{TRANSFER} & 532,909 & 4,097 & 0.7688 & 910,647.01\\
+\col{CASH\_IN} & 1,399,284 & 0 & 0.0000 & 168,920.24\\
+\col{DEBIT} & 41,432 & 0 & 0.0000 & 5,483.67\\
+\col{PAYMENT} & 2,151,495 & 0 & 0.0000 & 13,057.60\\
+\bottomrule
+\end{tabularx}}

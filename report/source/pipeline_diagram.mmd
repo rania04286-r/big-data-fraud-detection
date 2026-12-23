@@ -1,0 +1,37 @@
+block-beta
+  columns 5
+  H1["INGESTION LAYER"] H2["STORAGE LAYER (Parquet files)"]:3 H3["CONSUMPTION LAYER"]
+  CSV["PaySim CSV<br/>6,362,620 rows<br/>470.7 MiB"] B["BRONZE<br/>raw copy"] S["SILVER<br/>cleaned data"] G["GOLD<br/>ready for ML"] R["RESULTS<br/>reports, models,<br/>test scores"]
+  space:5
+  space P1["1. Read with<br/>a fixed schema"] P2["2. Clean<br/>and check"] P3["3. Features and<br/>time split"] P4["4. Train and<br/>test models"]
+  space H4["PROCESSING AND ANALYTICS LAYER (PySpark, Spark SQL, MLlib)"]:4
+
+  CSV --> B
+  B --> S
+  S --> G
+  G --> R
+  P1 --> B
+  P2 --> S
+  P3 --> G
+  P4 --> R
+
+  classDef h1 fill:#00873F,stroke:#00873F,color:#fff
+  classDef h2 fill:#374151,stroke:#374151,color:#fff
+  classDef h3 fill:#2563A8,stroke:#2563A8,color:#fff
+  classDef h4 fill:#6B7280,stroke:#6B7280,color:#fff
+  classDef ing fill:#E3F4EA,stroke:#00873F,color:#000
+  classDef bronze fill:#EBC9A6,stroke:#8C5A2B,color:#000
+  classDef silver fill:#E4E7EB,stroke:#6B7280,color:#000
+  classDef gold fill:#FBE38A,stroke:#B38600,color:#000
+  classDef step fill:#FFFFFF,stroke:#374151,color:#000
+  classDef out fill:#DCEBFA,stroke:#2563A8,color:#000
+  class H1 h1
+  class H2 h2
+  class H3 h3
+  class H4 h4
+  class CSV ing
+  class B bronze
+  class S silver
+  class G gold
+  class P1,P2,P3,P4 step
+  class R out

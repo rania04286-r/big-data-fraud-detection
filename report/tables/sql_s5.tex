@@ -1,0 +1,24 @@
+\textbf{S5, receivers of transfers that cash out later} (a transfer counts if its receiving account makes a cash-out in the same step or later):
+
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{40mm}ZZZ@{}}
+\toprule
+\textbf{Group} & \textbf{Transfers} & \textbf{Followed by a cash-out} & \textbf{Share (\%)}\\
+\midrule
+normal transfers & 528,812 & 266 & 0.05\\
+fraud transfers & 4,097 & 1 & 0.02\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{3pt}
+The same join for the fraud transfers only (the small side), run once as a forced shuffle join and once with a broadcast hint (one run each, so the times only show the plan changing):
+
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{36mm}L{40mm}ZZZ@{}}
+\toprule
+\textbf{Variant} & \textbf{Join in the plan} & \textbf{Small side rows} & \textbf{Seconds} & \textbf{Matches}\\
+\midrule
+forced shuffle join & \texttt{SortMergeJoin} & 4,097 & 2.23 & 1\\
+broadcast hint & \texttt{BroadcastHashJoin} & 4,097 & 1.63 & 1\\
+\bottomrule
+\end{tabularx}}

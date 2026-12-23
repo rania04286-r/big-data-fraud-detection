@@ -1,0 +1,29 @@
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{9mm}YL{34mm}L{26mm}L{13mm}@{}}
+\toprule
+\textbf{ID} & \textbf{What we check} & \textbf{Expected} & \textbf{Actual} & \textbf{Result}\\
+\midrule
+A1 & Bronze keeps every line of the dirty file & 11 & 11 & PASS\\
+A2 & Each bad row is quarantined with the right reason & 6 reasons, 8 rows & as expected & PASS\\
+A3 & Only good rows reach Silver, duplicate removed & 2 rows & as expected & PASS\\
+A4 & Bronze = Silver + quarantine + duplicates & 11 & 11 & PASS\\
+A5 & Duplicates removed & 1 & 1 & PASS\\
+A6 & hour and day at the 24-step borders & 5 of 5 correct & as expected & PASS\\
+B1 & 24-step window, including both borders & 6 of 6 correct & as expected & PASS\\
+B2 & SQL window equals DataFrame window & 6 of 6 correct & as expected & PASS\\
+C1 & Split borders (500/501, 620/621) & 6 of 6 correct & as expected & PASS\\
+D1 & Missing input file & clear error & as expected & PASS\\
+D2 & File with only a header & 0, 0, 0 & as expected & PASS\\
+E1 & Silver rows equal the PaySim file & 6,362,620 & 6,362,620 & PASS\\
+E1b & Fraud rows equal the PaySim documentation & 8,213 & 8,213 & PASS\\
+E2 & Gold rows equal Silver rows & 6,362,620 & 6,362,620 & PASS\\
+E3 & Bronze = Silver + quarantine + duplicates (script 10) & 6,362,620 & 6,362,620 & PASS\\
+E4 & No negative amounts or unknown types & 0, 0 & as expected & PASS\\
+E5 & Split sizes equal script 03 & 3 of 3 equal & as expected & PASS\\
+E6 & Both classes in every split & 3 of 3 splits & as expected & PASS\\
+E7 & Splits in time order, no overlap & yes & as expected & PASS\\
+E8 & No negative window features & 0 & as expected & PASS\\
+\bottomrule
+\end{tabularx}}
+
+Result of the run: 20 passed, 0 failed, 0 skipped. The full table, with the exact expected and actual values, is \file{results/pipeline\_tests.csv}.

@@ -1,0 +1,311 @@
+% =====================================================================================
+%  Phase 2 Report: Financial Transaction Fraud Classification Using PySpark
+%  The University of Jordan, Big Data course.   Compile with pdfLaTeX (the Overleaf default).
+%  Same template as the Phase 1 proposal.
+%  Files:  images/logo_uj.png, images/pipeline_diagram.png, source/pipeline_diagram.mmd (Mermaid source)
+%          tables/*.tex   result tables made from results/*.csv by tools/build_tables.py
+%          screens/*.png  Spark screenshots (see screens/README.txt for the file names)
+%  Anything still shown as [PENDING: ...] needs a real run or a real fact before submission.
+% =====================================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- fonts and page ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}                 % Times-compatible font (Nimbus Roman), the closest match to Times New Roman in LaTeX
+\usepackage[a4paper,top=17mm,bottom=17mm,left=20mm,right=20mm,headheight=13pt,headsep=5.5mm,footskip=8mm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+
+% ---------- tables, figures, lists ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{url}
+\usepackage[hidelinks,pdftitle={Financial Transaction Fraud Classification Using PySpark, Phase 2 Report},pdfauthor={Rania Abu Al-Samen and Alma Al-Omari}]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% ---------- look and feel (black and white text, colors only in the logo and the diagram) ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setstretch{1.0}
+\setlist{nosep,leftmargin=14pt,itemsep=2pt,topsep=2pt}
+\renewcommand{\arraystretch}{1.14}
+\captionsetup{skip=4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{K}[1]{>{\bfseries\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Z}{>{\raggedleft\arraybackslash}X}
+\newcommand{\col}[1]{\textit{#1}}      % names of data columns and values
+\newcommand{\tbl}{\small}              % table font size
+\newcommand{\file}[1]{\texttt{#1}}     % file names
+% Marks something that still needs a real run or a real fact. Must not appear in the submitted PDF.
+\newcommand{\pending}[1]{\textbf{[PENDING: #1]}}
+\newcommand{\inputtable}[2]{\IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\pending{#2}}}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-5pt}\rule{\linewidth}{0.6pt}]
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\itshape Financial Transaction Fraud Classification Using PySpark}
+\rhead{\small\itshape Phase 2 Report}
+\cfoot{\small Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtcolorbox{notebox}{colback=white,colframe=black,boxrule=0.5pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=6pt,after skip=4pt}
+
+\begin{document}
+
+% =========================================== COVER ===========================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{4mm}
+\includegraphics[height=34mm]{images/logo_uj.png}\\[4mm]
+{\LARGE\bfseries The University of Jordan}\\[3pt]
+{\large King Abdullah II School for Information Technology}\\[10pt]
+{\large\itshape Big Data Analytics and Distributed Processing}\\[7mm]
+\rule{\textwidth}{1.1pt}\\[5mm]
+{\large\bfseries\scshape Semester Project, Phase 2: Distributed Pipeline Implementation and Preliminary Experiments}\\[10pt]
+{\fontsize{25}{32}\selectfont\mdseries Financial Transaction Fraud\\Classification Using PySpark\par}\vspace{8pt}
+{\large\itshape Classifying 6.36 million mobile-money transactions with Apache Spark}\\[8mm]
+
+{\bfseries\scshape Team}\\[4pt]
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Student name} & \textbf{Role} & \textbf{Student ID}\\
+\midrule
+Rania Qasem Ali Abu Al-Samen \hspace{6mm} & Team Leader \hspace{6mm} & 0228867\\
+Alma Ahmad Ali Al-Omari & Team member & 0226424\\
+\bottomrule
+\end{tabular}\\[7mm]
+
+{\bfseries\scshape Instructor}\\[3pt]
+Dr. Mohammad Al-Sharaiah\\[7mm]
+
+{\bfseries\scshape Spark and PySpark version, ecosystem stack}\\[3pt]
+Apache Spark 4.1.3 and PySpark 4.1.3 (DataFrame API, Spark SQL, MLlib), Python 3, Java 17\\
+Apache Parquet storage, Docker (official Spark image plus NumPy) on Docker Desktop with WSL 2, Spark local mode\\[7pt]
+
+{\bfseries\scshape Code}\\[3pt]
+\url{https://github.com/rania04286-r/big-data-fraud-detection}\\[7pt]
+
+{\bfseries\scshape Document tools}\\[3pt]
+Overleaf (LaTeX) for the report layout, Mermaid for the pipeline diagram
+\end{center}
+\vfill
+\noindent\rule{\textwidth}{0.8pt}\\[3pt]
+{\centering Submission: University E-Learning Platform (Moodle), 23 December 2026\par}
+\newpage
+
+% ======================================== 1. PROJECT SUMMARY ========================================
+\section{Project Summary}
+Our project is a \textbf{classification} task: for each of 6,362,620 PaySim mobile-money transactions \cite{paysim,kaggle}, a model decides fraud or not fraud. Only 8,213 transactions (0.129\%) are fraud. The data is simulated, so no real customer is involved. Phase 1 was the plan. In Phase 2 we built it and ran it on the \textbf{full} dataset with PySpark 4.1.3 inside Docker, in Spark local mode on one laptop. This is not a cluster, so every speedup in this report comes from using more cores on one machine.
+
+\textbf{What exists and runs now.}
+\begin{itemize}
+  \item A Bronze, Silver, Gold pipeline with a quarantine table and a row-count check between layers, measured on 1, 2 and 4 cores.
+  \item Two MLlib models (Logistic Regression and Random Forest), chosen on a validation split and scored once on the test split.
+  \item Five Spark SQL analyses (S1 to S5), including our first join, and a window function written in SQL.
+  \item A test script that checks the cleaning rules on a deliberately dirty file, the window and split borders, two fault cases, and the real layers.
+\end{itemize}
+\textbf{What this report does not claim.} We have not run on a cluster, we have no streaming part, and all timings are single runs on one laptop. Phase 3 will repeat them (median of 3 runs) and test the optimizations. Where something is only a hypothesis, we say so.
+
+% ======================================== 2. PLANNING ========================================
+\section{Planning and Organization}
+\subsection{Team and individual contributions}
+{\tbl
+\begin{tabularx}{\textwidth}{@{}K{34mm}L{22mm}Y@{}}
+\toprule
+\textbf{Member} & \textbf{Role} & \textbf{Contribution so far}\\
+\midrule
+Rania Qasem Ali Abu Al-Samen & Team Leader & Docker and Spark setup. All scripts (\file{02} to \file{11}): exploration, features and split, model training and test evaluation, the Bronze, Silver, Gold pipeline and its benchmark, the SQL analyses, the tests and the samples. The Phase 1 proposal and this report. Submission.\\
+\addlinespace[2pt]
+Alma Ahmad Ali Al-Omari & Team member & No work recorded yet. Her tasks for Phase 3 will be listed in the final report, together with the evidence for them (commits, scripts, results).\\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Timeline}
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{56mm}L{34mm}Y@{}}
+\toprule
+\textbf{Task} & \textbf{When} & \textbf{Status}\\
+\midrule
+Phase 1 proposal & until 5 Dec 2026 & Done, submitted.\\
+Docker, Spark, scripts \file{02} to \file{06} & November 2026 & Done. Models scored once on the test split.\\
+Measured baseline, 1, 2, 4 cores & 28 Nov & Done (Section~\ref{sec:progress}).\\
+SQL analyses, tests, samples, Gold experiment & 19 to 22 Dec & Done. Code tested first on a small synthetic file, then run on the full data on 22 Dec.\\
+Phase 2 report and package & due 23 Dec & This document.\\
+Phase 3: optimizations, scalability, report, slides & 21 to 27 Dec (due 27 Dec) & Planned (Section~\ref{sec:future}). Presentations are expected between 27 Dec and 3 Jan.\\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Tools.} Docker Desktop with WSL 2 runs Spark: Spark runs inside the container, not directly on Windows. VS Code is only the editor and terminal. We use Git and GitHub for the code, Overleaf for this report. Machine: Intel Core i7-13650HX (14 cores, 20 logical processors), 23.7 GB RAM.
+
+% ======================================== 3. DESIGN ========================================
+\section{System Design and Architecture}
+The design is the one from Phase 1 (Figure~\ref{fig:pipeline}): the CSV is read once into Bronze, cleaned into Silver, turned into model-ready data in Gold, and the models and reports come out at the end \cite{medallion}. Every layer is saved as Parquet, so a failed run restarts from the last saved layer.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.68\textwidth]{images/pipeline_diagram.png}
+  \caption{Pipeline architecture (as in Phase 1). Each processing step writes one layer.}\label{fig:pipeline}
+\end{figure}
+
+\textbf{Spark setup.} Local mode with 1, 2 or 4 cores, driver memory 5 GB (Spark's default 1 GB left only 434.4 MiB for caching), container limit 4 CPUs and 8 GB. Adaptive query execution is on, which is the Spark default. Shuffle partitions are still the default 200.
+
+\subsection{Changes from Phase 1}
+No written feedback was given on Phase 1 (the instructor said none was needed), so there was nothing to incorporate. These are the places where the implementation differs from, or is behind, the proposal:
+\begin{itemize}
+  \item \textbf{Two paths to the same split.} The model scripts (\file{03} to \file{06}) read the train, validation and test files written by \file{03}. The Gold layer made by \file{10} has the same split (row counts match exactly, checked by \file{10} and by our tests) and also holds the 24-step window features. \textbf{The models do not use the window features yet.} In Phase 3 we plan to train on Gold and to keep the features only if validation scores improve.
+  \item \textbf{Shuffle partitions not tuned yet.} The proposal said we would size them for this data. They are still 200, and this is a Phase 3 experiment.
+  \item \textbf{Streaming dropped.} The Structured Streaming replay was optional in Phase 1. We have not started it, and we make no streaming claim.
+  \item \textbf{Gold partitioning experiment} (first Phase 2 experiment in the proposal): done, see Section~\ref{sec:gold}.
+\end{itemize}
+
+% ======================================== 4. IMPLEMENTATION ========================================
+\section{Implementation Details}
+All code is in the repository, numbered in the order it is run. Every script uses only DataFrame and Spark SQL functions: no pandas and no Python UDFs, so Spark's Catalyst optimizer can plan all of the work \cite{sparksql,catalyst}.
+
+{\tbl
+\begin{longtable}{@{}K{38mm}L{78mm}L{40mm}@{}}
+\toprule
+\textbf{Script} & \textbf{What it does} & \textbf{Spark features}\\
+\midrule\endhead
+\file{02\_explore\_paysim} & Reads the CSV with an explicit schema. Counts rows, nulls, fraud rate and partitions. First SQL query. & Schema, cache, SQL\\
+\file{03\_prepare\_features} & Features known before the transaction, chronological split, three Parquet files. & \texttt{withColumn}, \texttt{when}\\
+\file{04\_train\_fraud\_models} & Class weights, MLlib pipeline, Logistic Regression and Random Forest, threshold on validation. & MLlib Pipeline\\
+\file{05\_sanity\_check\_rule} & One-line rule with no learning, as a reality check. & Filters, aggregates\\
+\file{06\_evaluate\_model} & Scores the chosen model once on the test split. & MLlib evaluators\\
+\file{10\_medallion\_benchmark} & Bronze, Silver, Gold, quarantine, reconciliation, timings, skew, shuffle and spill. & Window, \texttt{partitionBy}, \texttt{repartition}\\
+\file{07\_sql\_analyses} & Analyses S1 to S5, with the join plan printed. & SQL, window, join, hint\\
+\file{11\_pipeline\_tests} & Tests with expected and actual values. & DataFrame, SQL\\
+\file{08\_export\_samples} & 1,000-row samples of Silver and Gold, the same rows on every run. & \texttt{xxhash64}, \texttt{orderBy}\\
+\bottomrule
+\end{longtable}}
+
+\textbf{Reading and cleaning.} The CSV is read with an explicit schema (no \texttt{inferSchema}, which would read 470.7 MiB twice) in \texttt{PERMISSIVE} mode, so a malformed line is kept in a \texttt{\_corrupt\_record} column instead of stopping the job. Silver then checks six rules (malformed line, amount missing or negative, unknown type, label not 0 or 1, step below 1, a balance missing) and writes failing rows to a quarantine table with the reason. Duplicates are removed, and \col{hour\_of\_day} and \col{day} are added. PaySim has no bad rows (0 quarantined, 0 duplicates), so we test these rules on a small file that is dirty on purpose (Section~\ref{sec:tests}).
+
+\textbf{The window feature.} For every transaction, the count and the total amount of the receiving account in the previous 24 steps, never the current step or the future:
+\begin{notebox}\footnotesize
+\begin{verbatim}
+w = Window.partitionBy("nameDest").orderBy("step").rangeBetween(-24, -1)
+g = (s.withColumn("dest_txn_count_24h", F.count(F.lit(1)).over(w))
+      .withColumn("dest_amount_sum_24h", F.coalesce(F.sum("amount").over(w), F.lit(0.0))))
+\end{verbatim}
+\end{notebox}
+\textbf{Running it.} Each script runs in the container with one \texttt{docker run} command that calls \texttt{spark-submit --master "local[2]"} on the script (the README lists every command). The official Spark image is enough for all scripts except the model scripts, which need NumPy, so we built one extra image (\file{Dockerfile}). The package contains the code, a dataset information sheet, 1,000-row samples (100 fraud and 900 normal rows on purpose, so they do not show the real fraud rate), the result tables, and the screenshots in Appendix~A.
+
+% ======================================== 5. ANALYTICS ========================================
+\section{Analytical Implementation}
+\subsection{Spark SQL analyses}
+The five questions are the ones we proposed in Phase 1, written as Spark SQL (\file{07\_sql\_analyses}). S3 uses the same definition as the model feature \col{drains\_origin} (the amount is at least the old balance), which is known before the transaction ends.
+
+\inputtable{sql_s1}{table S1 (fraud by type), run 07 and tools/build\_tables.py}
+
+\inputtable{sql_findings}{findings of S2 to S5 in plain words, written after the real run}
+
+\subsection{Machine learning}
+Features are the transaction type (one-hot) and nine numbers: log of the amount, of the old sender balance, of the old receiver balance and of the amount compared with the old balance, the hour of day as sine and cosine, and three flags (the transaction takes the whole balance, the sender was empty, the receiver was empty). We do \textbf{not} use the two balances after the transaction, the simulator's own fraud flag, or account IDs (leakage and memorising). The encoder and the models are fitted on the training split only. Because fraud is 0.09\% of training rows, each class gets a weight so both carry equal total weight. Logistic Regression uses 100 iterations and a small L2 penalty. The Random Forest has 50 trees of depth 8, each tree seeing a random 10\% of the rows (seed 42). The decision threshold is the one with the best F1 on validation, then frozen. The test split was scored once.
+
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{34mm}L{22mm}ZZZZ@{}}
+\toprule
+\textbf{Model} & \textbf{Split} & \textbf{PR-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+\midrule
+Logistic Regression & validation & 0.7867 & 0.7626 & 0.7519 & 0.7572\\
+Logistic Regression & test & 0.8523 & 0.8560 & 0.7313 & 0.7888\\
+Random Forest & validation & 1.0000 & 0.9992 & 1.0000 & 0.9996\\
+Random Forest & test & 1.0000 & 1.0000 & 0.9978 & 0.9989\\
+\bottomrule
+\end{tabularx}}
+
+On the test split (1.50\% fraud) the Random Forest had TP 1,363, FP 0, FN 3, TN 89,463, and Logistic Regression had TP 999, FP 168, FN 367, TN 89,295. Precision depends on the fraud rate, which is 0.61\% in validation and 1.50\% in test, so these two splits are not directly comparable. \textbf{Why the score is so high:} in PaySim, fraud almost always empties the sender's account. A fixed rule with no learning (a \col{TRANSFER} or \col{CASH\_OUT} whose amount equals an old sender balance above zero is fraud) reaches precision 1.0000 and recall 0.9829 on validation. We therefore read the result as a property of the simulator, not as proof that real fraud is this easy. With only 3 missed cases, the small recall change from validation to test should not be over-read.
+
+% ======================================== 6. PROGRESS ========================================
+\section{Progress and Preliminary Results}\label{sec:progress}
+\subsection{Pipeline baseline (full data, one run per setting)}
+{\tbl
+\begin{tabularx}{\textwidth}{@{}L{14mm}ZZZZZZ@{}}
+\toprule
+\textbf{Cores} & \textbf{Bronze (s)} & \textbf{Silver (s)} & \textbf{Gold (s)} & \textbf{End to end (s)} & \textbf{Records per s} & \textbf{Speedup}\\
+\midrule
+1 & 58.98 & 48.62 & 41.19 & 148.79 & 42,762 & 1.00\\
+2 & 29.16 & 34.78 & 46.55 & 110.49 & 57,585 & 1.35\\
+4 & 24.09 & 21.87 & 47.00 & 92.96 & 68,445 & 1.60\\
+\bottomrule
+\end{tabularx}}
+
+Going from 1 to 4 cores, Bronze got 2.45 times faster and Silver 2.22 times, but Gold got \textbf{slower} (0.88 times), and at 4 cores Gold is half of the total time (47.00 of 92.96 s). Parquet is 1.84 to 1.90 times smaller than the CSV (CSV 470.7 MiB; Bronze 255.6, Silver 247.7, Gold 251.4 MiB). The pipeline shuffled 1,538.3 MiB and spilled nothing to disk. Writing Silver the naive way produced 1,000 files (264.1 KiB on average) against 10 with our tuned write. Rows per partition, largest divided by the mean: by \col{type} 3.48, by \col{step} 1.25, by \col{nameDest} 1.01, round-robin 1.00.
+
+\subsection{Gold partitioning experiment}\label{sec:gold}
+\textbf{Hypothesis from Phase 1} (not confirmed until measured): Gold is written after \texttt{repartition("split")}. That column has only three values and about 95\% of the rows are \col{train}, so one task writes most of the data and extra cores cannot help. The change: repartition Gold into 8 equal round-robin partitions instead. Everything else is the same, and the experiment writes to its own folder and log so the baseline stays untouched.
+
+\inputtable{gold_experiment}{Gold experiment table, run 10 with the roundrobin argument on 1, 2 and 4 cores, then tools/build\_tables.py}
+
+\inputtable{gold_conclusion}{what the Gold experiment showed, in plain words, written after the real runs}
+
+% ======================================== 7. TESTING ========================================
+\section{Preliminary Testing}\label{sec:tests}
+The real PaySim file has no bad rows, so it would never exercise the quarantine code. Our test script \file{11\_pipeline\_tests} therefore also runs the cleaning rules on a small CSV that contains a duplicate and one example of every bad-row type, and it checks the window and split rules exactly on their borders (steps 24 and 25, 500 and 501, 620 and 621). It then checks the real layers and exits with code 1 if any test fails. To check that the tests can fail, we ran a copy with three bugs put in on purpose (a window that includes the current row, a split off by one, a dropped cleaning rule), and each was caught.
+
+\inputtable{tests}{testing table, run 11 and tools/build\_tables.py}
+
+% ======================================== 8. CHALLENGES ========================================
+\section{Challenges and Limitations}
+\begin{itemize}
+  \item \textbf{Local mode, one laptop.} In the baseline, more cores gave no clean speedup (1.60 times on 4 cores) because Gold got slower. Round-robin partitioning fixed that (Section~\ref{sec:gold}), but we do not know why Gold is hardly faster on 4 cores than on 2. Timings are single runs, so small differences may be noise.
+  \item \textbf{Our own sampling bug.} The first version of \file{08\_export\_samples} took rows from the first files Spark read (two transaction types, only the train split). We found it by reading the sample files. The new version ranks rows by a hash of their values, so the samples now cover all five types and all three splits.
+  \item \textbf{Easy simulated data.} The Random Forest score mostly reflects an easy rule, so it says little about real fraud.
+  \item \textbf{A \texttt{collect()} in training.} Script \file{04} brings the 209,984 validation predictions (a few MB) to the driver to search for the threshold, which breaks our own rule of never collecting a large table. The models and thresholds are frozen and already used on the test split, so we do not retrain. In Phase 3 we plan to confirm the two thresholds in Spark.
+  \item \textbf{Test split used up.} It was scored once, so new ideas are judged on validation (the models do not use Gold yet, Section 3).
+\end{itemize}
+
+% ======================================== 9. FUTURE WORK ========================================
+\section{Future Work (Phase 3, plans and not results)}\label{sec:future}
+\begin{itemize}
+  \item \textbf{Optimizations, each applied and measured (median of 3 runs):} shuffle partitions 8, 16, 32 and 200 with adaptive execution on and off; broadcast against shuffle join for S5; cached against uncached features; a measured test of partition pruning on the Silver \col{type} folders (the S5 plans already use it). The Gold experiment is done.
+  \item \textbf{Scalability tests:} 25\%, 50\% and 100\% of the rows on 1, 2 and 4 cores, with speedup and records per second.
+  \item \textbf{Spark UI diagnosis:} stages, tasks, shuffle size and skew, with screenshots, to explain the numbers.
+  \item \textbf{Testing:} end-to-end runs and more fault cases in \file{11\_pipeline\_tests}.
+  \item \textbf{Model:} train on Gold with the window features and keep them only if the validation score improves.
+  \item \textbf{Final report, slides and live demo.} Every team member will present and answer technical questions.
+\end{itemize}
+
+% ======================================== REFERENCES ========================================
+\clearpage
+\begin{thebibliography}{9}\small\urlstyle{same}
+\setlength{\itemsep}{4pt}
+\bibitem{paysim} Lopez-Rojas, E. A., Elmir, A., and Axelsson, S. (2016). PaySim: A financial mobile money simulator for fraud detection. \textit{28th European Modeling and Simulation Symposium (EMSS)}, Larnaca, Cyprus.
+\bibitem{kaggle} Lopez-Rojas, E. A. \textit{Synthetic Financial Datasets For Fraud Detection} [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/ealaxi/paysim1}
+\bibitem{sparksql} Apache Spark Documentation. \textit{Spark SQL, DataFrames and Datasets Guide.} \url{https://spark.apache.org/docs/latest/sql-programming-guide.html}
+\bibitem{medallion} Databricks Documentation. \textit{What is the medallion lakehouse architecture?} \url{https://docs.databricks.com/aws/en/lakehouse/medallion}
+\bibitem{catalyst} Armbrust, M., Xin, R. S., Lian, C., Huai, Y., Liu, D., Bradley, J. K., Meng, X., Kaftan, T., Franklin, M. J., Ghodsi, A., and Zaharia, M. (2015). Spark SQL: Relational data processing in Spark. \textit{ACM SIGMOD International Conference on Management of Data}, pp. 1383 to 1394.
+\end{thebibliography}
+
+% ======================================== APPENDIX A: SCREENSHOTS ========================================
+\clearpage
+\section*{Appendix A. Execution Evidence (Spark Screenshots)}
+Screenshots taken while the scripts ran in Docker. File names in \file{screens/} decide which picture appears here.
+\medskip
+
+\newcommand{\shot}[3]{\IfFileExists{screens/#1.png}{\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth,height=0.26\textheight,keepaspectratio]{screens/#1.png}\caption{#2}\end{figure}}{\pending{screenshot \detokenize{screens/#1.png}: #3}}\par}
+\shot{s1a_session_start}{SparkSession started: the first lines of the saved output of \file{02\_explore\_paysim}, shown in the VS Code terminal (Spark 4.1.3, Java 17, application PaySimExplore).}{Spark version and application name at start}
+\shot{s1b_dataset_loaded}{Dataset loaded: row count, number of partitions and schema, from the saved output of \file{02\_explore\_paysim}.}{row count, partitions and schema}
+\shot{s2_cleaning}{Data cleaning, from \file{11\_pipeline\_tests} (Spark 4.1.3, local[2]): on a small file with a duplicate and one bad row of each kind, Bronze keeps all 11 lines, each bad row is quarantined with its reason, and Bronze = Silver + quarantine + duplicates (11).}{Bronze, Silver, quarantine and reconciliation output}
+\shot{s2b_window_split_faults}{More checks from the same run: the 24-step window (the DataFrame and SQL versions agree), the chronological split borders, and the two fault cases.}{window, split and fault test output}
+\shot{s2c_tests_summary}{Summary of the same run: all 20 tests show PASS (one line for each test in the table of Section~\ref{sec:tests}).}{test summary}
+\shot{s3_analytics}{Analytical execution, from \file{07\_sql\_analyses}: the S5 join run as a forced shuffle join (\texttt{SortMergeJoin}, 2.23 s) and with a broadcast hint (\texttt{BroadcastHashJoin}, 1.63 s), one run each, with the join lines of both final plans and the S5 table.}{output of the S5 join and the plans}
+\shot{s3b_s4_window}{Analytical execution, from \file{07\_sql\_analyses}: S4, the 24-step window written in SQL, and the check that it equals the Gold DataFrame window (rows, sum of counts, sum of amounts).}{output of S4}
+\shot{s4_spark_ui}{Spark UI (Jobs tab, Spark 4.1.3) of the SQL analyses run: application PaySimSqlAnalyses, 53 completed jobs.}{Spark UI (localhost:4040) while a job runs}
+
+\end{document}

@@ -1,0 +1,11 @@
+type,sender_after,transactions,frauds,fraud_pct
+CASH_IN,drains_sender,477536,0,0.0000
+CASH_IN,keeps_balance,921748,0,0.0000
+CASH_OUT,drains_sender,1985213,4115,0.2073
+CASH_OUT,keeps_balance,252287,1,0.0004
+DEBIT,drains_sender,11786,0,0.0000
+DEBIT,keeps_balance,29646,0,0.0000
+PAYMENT,drains_sender,1101124,0,0.0000
+PAYMENT,keeps_balance,1050371,0,0.0000
+TRANSFER,drains_sender,511455,3948,0.7719
+TRANSFER,keeps_balance,21454,149,0.6945
