@@ -1,0 +1,147 @@
+=== A) join, variant: shuffle ===
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 3
+   +- *(6) HashAggregate(keys=[], functions=[count(1)])
+      +- ShuffleQueryStage 2
+         +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=868]
+            +- *(5) HashAggregate(keys=[], functions=[partial_count(1)])
+               +- *(5) Project
+                  +- *(5) SortMergeJoin [account#42], [nameDest#107], Inner, (last_cashout_step#43 >= step#102)
+                     :- *(3) Sort [account#42 ASC NULLS FIRST], false, 0
+                     :  +- *(3) Filter isnotnull(last_cashout_step#43)
+                     :     +- *(3) HashAggregate(keys=[nameOrig#15], functions=[max(step#13)])
+                     :        +- AQEShuffleRead coalesced
+                     :           +- ShuffleQueryStage 0
+                     :              +- Exchange hashpartitioning(nameOrig#15, 200), ENSURE_REQUIREMENTS, [plan_id=736]
+                     :                 +- *(1) HashAggregate(keys=[nameOrig#15], functions=[partial_max(step#13)])
+                     :                    +- *(1) Project [step#13, nameOrig#15]
+                     :                       +- *(1) Filter isnotnull(nameOrig#15)
+                     :                          +- *(1) ColumnarToRow
+                     :                             +- FileScan parquet [step#13,nameOrig#15,type#25] Batched: true, DataFilters: [isnotnull(nameOrig#15)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [IsNotNull(nameOrig)], ReadSchema: struct<step:int,nameOrig:string>
+                     +- *(4) Sort [nameDest#107 ASC NULLS FIRST], false, 0
+                        +- AQEShuffleRead coalesced
+                           +- ShuffleQueryStage 1
+                              +- Exchange hashpartitioning(nameDest#107, 200), ENSURE_REQUIREMENTS, [plan_id=761]
+                                 +- *(2) Project [nameDest#107, step#102]
+                                    +- *(2) Filter (((isnotnull(isFraud#110) AND (isFraud#110 = 1)) AND isnotnull(nameDest#107)) AND isnotnull(step#102))
+                                       +- *(2) ColumnarToRow
+                                          +- FileScan parquet [step#102,nameDest#107,isFraud#110,type#114] Batched: true, DataFilters: [isnotnull(isFraud#110), (isFraud#110 = 1), isnotnull(nameDest#107), isnotnull(step#102)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#114), (type#114 = TRANSFER)], PushedFilters: [IsNotNull(isFraud), EqualTo(isFraud,1), IsNotNull(nameDest), IsNotNull(step)], ReadSchema: struct<step:int,nameDest:string,isFraud:int>
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1)])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=693]
+      +- HashAggregate(keys=[], functions=[partial_count(1)])
+         +- Project
+            +- SortMergeJoin [account#42], [nameDest#107], Inner, (last_cashout_step#43 >= step#102)
+               :- Sort [account#42 ASC NULLS FIRST], false, 0
+               :  +- Filter isnotnull(last_cashout_step#43)
+               :     +- HashAggregate(keys=[nameOrig#15], functions=[max(step#13)])
+               :        +- Exchange hashpartitioning(nameOrig#15, 200), ENSURE_REQUIREMENTS, [plan_id=681]
+               :           +- HashAggregate(keys=[nameOrig#15], functions=[partial_max(step#13)])
+               :              +- Project [step#13, nameOrig#15]
+               :                 +- Filter isnotnull(nameOrig#15)
+               :                    +- FileScan parquet [step#13,nameOrig#15,type#25] Batched: true, DataFilters: [isnotnull(nameOrig#15)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [IsNotNull(nameOrig)], ReadSchema: struct<step:int,nameOrig:string>
+               +- Sort [nameDest#107 ASC NULLS FIRST], false, 0
+                  +- Exchange hashpartitioning(nameDest#107, 200), ENSURE_REQUIREMENTS, [plan_id=686]
+                     +- Project [nameDest#107, step#102]
+                        +- Filter (((isnotnull(isFraud#110) AND (isFraud#110 = 1)) AND isnotnull(nameDest#107)) AND isnotnull(step#102))
+                           +- FileScan parquet [step#102,nameDest#107,isFraud#110,type#114] Batched: true, DataFilters: [isnotnull(isFraud#110), (isFraud#110 = 1), isnotnull(nameDest#107), isnotnull(step#102)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#114), (type#114 = TRANSFER)], PushedFilters: [IsNotNull(isFraud), EqualTo(isFraud,1), IsNotNull(nameDest), IsNotNull(step)], ReadSchema: struct<step:int,nameDest:string,isFraud:int>
+
+
+
+
+=== A) join, variant: broadcast ===
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 3
+   +- *(4) HashAggregate(keys=[], functions=[count(1)])
+      +- ShuffleQueryStage 2
+         +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1090]
+            +- *(3) HashAggregate(keys=[], functions=[partial_count(1)])
+               +- *(3) Project
+                  +- *(3) BroadcastHashJoin [account#42], [nameDest#128], Inner, BuildRight, (last_cashout_step#43 >= step#123), false
+                     :- *(3) Filter isnotnull(last_cashout_step#43)
+                     :  +- *(3) HashAggregate(keys=[nameOrig#15], functions=[max(step#13)])
+                     :     +- AQEShuffleRead coalesced
+                     :        +- ShuffleQueryStage 0
+                     :           +- Exchange hashpartitioning(nameOrig#15, 200), ENSURE_REQUIREMENTS, [plan_id=988]
+                     :              +- *(1) HashAggregate(keys=[nameOrig#15], functions=[partial_max(step#13)])
+                     :                 +- *(1) Project [step#13, nameOrig#15]
+                     :                    +- *(1) Filter isnotnull(nameOrig#15)
+                     :                       +- *(1) ColumnarToRow
+                     :                          +- FileScan parquet [step#13,nameOrig#15,type#25] Batched: true, DataFilters: [isnotnull(nameOrig#15)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [IsNotNull(nameOrig)], ReadSchema: struct<step:int,nameOrig:string>
+                     +- BroadcastQueryStage 1
+                        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1012]
+                           +- *(2) Project [nameDest#128, step#123]
+                              +- *(2) Filter (((isnotnull(isFraud#131) AND (isFraud#131 = 1)) AND isnotnull(nameDest#128)) AND isnotnull(step#123))
+                                 +- *(2) ColumnarToRow
+                                    +- FileScan parquet [step#123,nameDest#128,isFraud#131,type#135] Batched: true, DataFilters: [isnotnull(isFraud#131), (isFraud#131 = 1), isnotnull(nameDest#128), isnotnull(step#123)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#135), (type#135 = TRANSFER)], PushedFilters: [IsNotNull(isFraud), EqualTo(isFraud,1), IsNotNull(nameDest), IsNotNull(step)], ReadSchema: struct<step:int,nameDest:string,isFraud:int>
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1)])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=950]
+      +- HashAggregate(keys=[], functions=[partial_count(1)])
+         +- Project
+            +- BroadcastHashJoin [account#42], [nameDest#128], Inner, BuildRight, (last_cashout_step#43 >= step#123), false
+               :- Filter isnotnull(last_cashout_step#43)
+               :  +- HashAggregate(keys=[nameOrig#15], functions=[max(step#13)])
+               :     +- Exchange hashpartitioning(nameOrig#15, 200), ENSURE_REQUIREMENTS, [plan_id=941]
+               :        +- HashAggregate(keys=[nameOrig#15], functions=[partial_max(step#13)])
+               :           +- Project [step#13, nameOrig#15]
+               :              +- Filter isnotnull(nameOrig#15)
+               :                 +- FileScan parquet [step#13,nameOrig#15,type#25] Batched: true, DataFilters: [isnotnull(nameOrig#15)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [IsNotNull(nameOrig)], ReadSchema: struct<step:int,nameOrig:string>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=945]
+                  +- Project [nameDest#128, step#123]
+                     +- Filter (((isnotnull(isFraud#131) AND (isFraud#131 = 1)) AND isnotnull(nameDest#128)) AND isnotnull(step#123))
+                        +- FileScan parquet [step#123,nameDest#128,isFraud#131,type#135] Batched: true, DataFilters: [isnotnull(isFraud#131), (isFraud#131 = 1), isnotnull(nameDest#128), isnotnull(step#123)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#135), (type#135 = TRANSFER)], PushedFilters: [IsNotNull(isFraud), EqualTo(isFraud,1), IsNotNull(nameDest), IsNotNull(step)], ReadSchema: struct<step:int,nameDest:string,isFraud:int>
+
+
+
+
+=== B) pruning, variant: pruned_silver ===
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 1
+   +- *(2) HashAggregate(keys=[step#13], functions=[sum(amount#14), sum(isFraud#21)])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 0
+            +- Exchange hashpartitioning(step#13, 200), ENSURE_REQUIREMENTS, [plan_id=2197]
+               +- *(1) HashAggregate(keys=[step#13], functions=[partial_sum(amount#14), partial_sum(isFraud#21)])
+                  +- *(1) Project [step#13, amount#14, isFraud#21]
+                     +- *(1) ColumnarToRow
+                        +- FileScan parquet [step#13,amount#14,isFraud#21,type#25] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [], ReadSchema: struct<step:int,amount:double,isFraud:int>
++- == Initial Plan ==
+   HashAggregate(keys=[step#13], functions=[sum(amount#14), sum(isFraud#21)])
+   +- Exchange hashpartitioning(step#13, 200), ENSURE_REQUIREMENTS, [plan_id=2179]
+      +- HashAggregate(keys=[step#13], functions=[partial_sum(amount#14), partial_sum(isFraud#21)])
+         +- Project [step#13, amount#14, isFraud#21]
+            +- FileScan parquet [step#13,amount#14,isFraud#21,type#25] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/silver], PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)], PushedFilters: [], ReadSchema: struct<step:int,amount:double,isFraud:int>
+
+
+
+
+=== B) pruning, variant: full_scan_bronze ===
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 1
+   +- *(2) HashAggregate(keys=[step#0], functions=[sum(amount#2), sum(isFraud#9)])
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 0
+            +- Exchange hashpartitioning(step#0, 200), ENSURE_REQUIREMENTS, [plan_id=2253]
+               +- *(1) HashAggregate(keys=[step#0], functions=[partial_sum(amount#2), partial_sum(isFraud#9)])
+                  +- *(1) Project [step#0, amount#2, isFraud#9]
+                     +- *(1) Filter (isnotnull(type#1) AND (type#1 = CASH_OUT))
+                        +- *(1) ColumnarToRow
+                           +- FileScan parquet [step#0,type#1,amount#2,isFraud#9] Batched: true, DataFilters: [isnotnull(type#1), (type#1 = CASH_OUT)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/bronze], PartitionFilters: [], PushedFilters: [IsNotNull(type), EqualTo(type,CASH_OUT)], ReadSchema: struct<step:int,type:string,amount:double,isFraud:int>
++- == Initial Plan ==
+   HashAggregate(keys=[step#0], functions=[sum(amount#2), sum(isFraud#9)])
+   +- Exchange hashpartitioning(step#0, 200), ENSURE_REQUIREMENTS, [plan_id=2231]
+      +- HashAggregate(keys=[step#0], functions=[partial_sum(amount#2), partial_sum(isFraud#9)])
+         +- Project [step#0, amount#2, isFraud#9]
+            +- Filter (isnotnull(type#1) AND (type#1 = CASH_OUT))
+               +- FileScan parquet [step#0,type#1,amount#2,isFraud#9] Batched: true, DataFilters: [isnotnull(type#1), (type#1 = CASH_OUT)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/workspace/data/processed/medallion/bronze], PartitionFilters: [], PushedFilters: [IsNotNull(type), EqualTo(type,CASH_OUT)], ReadSchema: struct<step:int,type:string,amount:double,isFraud:int>
+
+

@@ -1,0 +1,15 @@
+feature,importance
+log_amount_to_old_balance,0.415853
+drains_origin,0.159109
+log_old_balance_org,0.103698
+type=PAYMENT,0.070071
+log_amount,0.066344
+type=TRANSFER,0.050871
+type=CASH_IN,0.036722
+origin_zero_balance,0.030478
+type=CASH_OUT,0.025136
+dest_zero_balance,0.014711
+hour_sin,0.012831
+log_old_balance_dest,0.010573
+hour_cos,0.003368
+type=DEBIT,0.000235

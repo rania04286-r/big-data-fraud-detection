@@ -1,0 +1,20 @@
+id,group,test,expected,actual,status
+F1,Optimization,Baseline Gold and round-robin Gold both hold exactly the Silver rows,"(6362620, 6362620)","(6362620, 6362620)",PASS
+F2,Optimization,Same content: order-independent checksum of every Gold row is identical,-9923872335554797090153,-9923872335554797090153,PASS
+F3,Optimization,"Same number of rows in train, validation and test","{'test': 90829, 'train': 6061807, 'validation': 209984}","{'test': 90829, 'train': 6061807, 'validation': 209984}",PASS
+F4,Optimization,Both layouts have the three split folders,"['split=test', 'split=train', 'split=validation']","['split=test', 'split=train', 'split=validation']",PASS
+F5,Optimization,Round-robin layout has the same three split folders,"['split=test', 'split=train', 'split=validation']","['split=test', 'split=train', 'split=validation']",PASS
+G1,Benchmark logs,Every logged run reconciled (Bronze = Silver + quarantined + duplicates),[],[],PASS
+G2,Benchmark logs,Stage times add up: end to end = Bronze + Silver + Gold (within 0.05 s),[],[],PASS
+G3,Benchmark logs,At least 3 runs on 4 cores for the baseline and for the round-robin Gold,>= 3 and >= 3,4 and 4,PASS
+G4,Benchmark logs,Each scalability run sampled the intended share of the rows (within 1 point),[],[],PASS
+H1,ML output,"Spark-side search finds the frozen thresholds, confusion matrices and AUCs",True,True,PASS
+H2,ML output,Test scores used the thresholds frozen on validation (no tuning on test),"{'logistic_regression': 0.9615581596459946, 'random_forest': 0.5758893764512799}","{'logistic_regression': 0.9615581596459946, 'random_forest': 0.5758893764512799}",PASS
+H3,ML output,Test confusion matrices add up to the number of test rows,"{'logistic_regression': 90829, 'random_forest': 90829}","{'logistic_regression': 90829, 'random_forest': 90829}",PASS
+H4,ML output,Per-type validation results cover every validation fraud exactly once,"{'logistic_regression': 1286, 'random_forest': 1286}","{'logistic_regression': 1286, 'random_forest': 1286}",PASS
+H5,ML output,Random Forest feature importances add up to 1,1.0 (within 0.0001),1.000000,PASS
+I1,Distributed execution,"No pandas, no toPandas() and no Python UDF in the other 14 scripts",{},{},PASS
+I2,Distributed execution,"collect() calls per script (all return small results; the one larger case is script 04, 209,984 validation predictions, which script 14 repeats on Spark)",(for the report),"{""03_prepare_features.py"": 1, ""04_train_fraud_models.py"": 1, ""05_sanity_check_rule.py"": 1, ""06_evaluate_model.py"": 1, ""07_sql_analyses.py"": 2, ""08_export_samples.py"": 1, ""10_medallion_benchmark.py"": 2, ""11_pipeline_tests.py"": 7, ""12_shuffle_aqe_experiment.py"": 1, ""13_join_pruning_cache_experiment.py"": 7, ""14_ml_evaluation_spark.py"": 3}",INFO
+J1,Storage,Every data file in the four layers is Parquet (no CSV or other format),[],[],PASS
+J2,Storage,Silver is partitioned by type with valid type values only,"type folders, all valid, at least 2","['CASH_IN', 'CASH_OUT', 'DEBIT', 'PAYMENT', 'TRANSFER']",PASS
+J3,Storage,"Storage footprint of the last baseline run (MiB, Parquet snappy)",(for the report),"CSV 470.7, Bronze 255.5, Silver 247.7, Gold 251.4",INFO

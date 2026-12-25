@@ -1,0 +1,42 @@
+{
+  "validation_rows": 209984,
+  "all_match": true,
+  "models": {
+    "logistic_regression": {
+      "frozen_threshold": 0.9615581596459946,
+      "spark_threshold": 0.9615581596459946,
+      "same_threshold": true,
+      "same_confusion_matrix": true,
+      "same_f1": true,
+      "same_pr_auc_and_roc_auc": true,
+      "spark_f1": 0.7572435395458106,
+      "frozen_f1": 0.7572435395458106,
+      "tp": 967,
+      "fp": 301,
+      "fn": 319,
+      "tn": 208397,
+      "pr_auc": 0.7867135625294254,
+      "roc_auc": 0.996973040225537,
+      "seconds_on_spark": 1.5,
+      "rows_collected_to_driver": 1
+    },
+    "random_forest": {
+      "frozen_threshold": 0.5758893764512799,
+      "spark_threshold": 0.5758893764512799,
+      "same_threshold": true,
+      "same_confusion_matrix": true,
+      "same_f1": true,
+      "same_pr_auc_and_roc_auc": true,
+      "spark_f1": 0.9996113486202877,
+      "frozen_f1": 0.9996113486202877,
+      "tp": 1286,
+      "fp": 1,
+      "fn": 0,
+      "tn": 208697,
+      "pr_auc": 0.9999975808481496,
+      "roc_auc": 0.9999999850960724,
+      "seconds_on_spark": 1.3,
+      "rows_collected_to_driver": 1
+    }
+  }
+}

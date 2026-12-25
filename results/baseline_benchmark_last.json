@@ -1,8 +1,8 @@
 {
   "record": {
-    "timestamp": "2026-11-28T16:22:05",
-    "master": "local[1]",
-    "cores": 1,
+    "timestamp": "2026-12-25T16:30:49",
+    "master": "local[4]",
+    "cores": 4,
     "shuffle_partitions": "200",
     "driver_memory": "5g",
     "rows_bronze": 6362620,
@@ -10,26 +10,26 @@
     "rows_quarantine": 0,
     "rows_duplicates_removed": 0,
     "reconciled": true,
-    "t_bronze_s": 58.98,
-    "t_silver_s": 48.62,
-    "t_gold_s": 41.19,
-    "t_e2e_s": 148.79,
-    "bronze_records_per_s": 107878,
-    "e2e_records_per_s": 42762,
+    "t_bronze_s": 21.44,
+    "t_silver_s": 23.65,
+    "t_gold_s": 28.29,
+    "t_e2e_s": 73.38,
+    "bronze_records_per_s": 296764,
+    "e2e_records_per_s": 86708,
     "csv_bytes": 493534783,
-    "bronze_bytes": 267981202,
-    "silver_bytes": 259764225,
-    "gold_bytes": 263637388,
+    "bronze_bytes": 267951595,
+    "silver_bytes": 259718842,
+    "gold_bytes": 263637208,
     "bronze_files": 4,
     "silver_files": 10,
     "silver_naive_files": 1000,
-    "silver_naive_bytes": 270396807,
+    "silver_naive_bytes": 270413273,
     "gold_files": 7,
-    "pipeline_shuffle_write_bytes": 1613046233,
-    "pipeline_shuffle_read_bytes": 1613067168,
+    "pipeline_shuffle_write_bytes": 1610600545,
+    "pipeline_shuffle_read_bytes": 1610622486,
     "pipeline_disk_spill_bytes": 0,
     "pipeline_memory_spilled_bytes": 0,
-    "skew_as_stored_in_Silver_files": 1.41,
+    "skew_as_stored_in_Silver_files": 1.89,
     "skew_repartition_8___round_robin": 1.0,
     "skew_repartition_8__type": 3.48,
     "skew_repartition_8__step": 1.25,
@@ -37,57 +37,57 @@
   },
   "stage_metrics": {
     "1_bronze": {
-      "seconds": 58.98,
+      "seconds": 21.44,
       "ui": {
         "shuffleReadBytes": 0,
         "shuffleWriteBytes": 0,
         "memoryBytesSpilled": 0,
         "diskBytesSpilled": 0,
-        "inputBytes": 493731391,
-        "outputBytes": 267981202
+        "inputBytes": 493793170,
+        "outputBytes": 267951595
       }
     },
     "2_silver": {
-      "seconds": 48.62,
+      "seconds": 23.65,
       "ui": {
-        "shuffleReadBytes": 778183973,
-        "shuffleWriteBytes": 778183973,
+        "shuffleReadBytes": 778235467,
+        "shuffleWriteBytes": 778235467,
         "memoryBytesSpilled": 0,
         "diskBytesSpilled": 0,
-        "inputBytes": 60224,
-        "outputBytes": 259765645
+        "inputBytes": 60596,
+        "outputBytes": 259720262
       }
     },
     "2b_silver_naive_experiment": {
-      "seconds": 34.16,
+      "seconds": 14.0,
       "ui": {
-        "shuffleReadBytes": 405352315,
-        "shuffleWriteBytes": 405352315,
+        "shuffleReadBytes": 405374748,
+        "shuffleWriteBytes": 405374748,
         "memoryBytesSpilled": 0,
         "diskBytesSpilled": 0,
-        "inputBytes": 30112,
-        "outputBytes": 270396807
+        "inputBytes": 30298,
+        "outputBytes": 270413273
       }
     },
     "3_gold": {
-      "seconds": 41.19,
+      "seconds": 28.29,
       "ui": {
-        "shuffleReadBytes": 834883195,
-        "shuffleWriteBytes": 834862260,
+        "shuffleReadBytes": 832387019,
+        "shuffleWriteBytes": 832365078,
         "memoryBytesSpilled": 0,
         "diskBytesSpilled": 0,
-        "inputBytes": 148036,
-        "outputBytes": 263642226
+        "inputBytes": 145712,
+        "outputBytes": 263642046
       }
     }
   },
   "skew_table": [
     {
       "strategy": "as stored in Silver files",
-      "partitions": 3,
-      "max_rows": 3000000,
-      "mean_rows": 2120873,
-      "skew_ratio_max_over_mean": 1.41
+      "partitions": 6,
+      "max_rows": 2000000,
+      "mean_rows": 1060437,
+      "skew_ratio_max_over_mean": 1.89
     },
     {
       "strategy": "repartition(8)  round-robin",

@@ -1,0 +1,135 @@
+﻿WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:48:18 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:48:18 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:48:18 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:48:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:48:18 INFO ResourceUtils: ==============================================================
+26/12/25 15:48:18 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:48:18 INFO ResourceUtils: ==============================================================
+26/12/25 15:48:18 INFO SparkContext: Submitted application: PaySimPhase3Tests
+26/12/25 15:48:18 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:48:18 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:48:18 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:48:18 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:48:18 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:48:18 INFO Utils: Successfully started service 'sparkDriver' on port 36171.
+26/12/25 15:48:18 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:48:18 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:48:18 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:48:18 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:48:18 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:48:18 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-e08169f4-07ca-4e6b-bfb7-188296458b98
+26/12/25 15:48:18 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:48:19 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:48:19 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:48:19 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:48:19 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:48:19 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:48:19 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:48:19 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:48:19 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:48:19 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:48:19 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:48:19 INFO Executor: Starting executor ID driver on host 11b9ab96092f
+26/12/25 15:48:19 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:48:19 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:48:19 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:48:19 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@1026d5eb for default.
+26/12/25 15:48:19 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 36319.
+26/12/25 15:48:19 INFO NettyBlockTransferService: Server created on 11b9ab96092f:36319
+26/12/25 15:48:19 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:48:19 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 11b9ab96092f, 36319, None)
+26/12/25 15:48:19 INFO BlockManagerMasterEndpoint: Registering block manager 11b9ab96092f:36319 with 2.8 GiB RAM, BlockManagerId(driver, 11b9ab96092f, 36319, None)
+26/12/25 15:48:19 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 11b9ab96092f, 36319, None)
+26/12/25 15:48:19 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 11b9ab96092f, 36319, None)
+
+=== F) OPTIMIZATION CHANGES SPEED, NOT RESULTS ===
+  [PASS] F1 Baseline Gold and round-robin Gold both hold exactly the Silver rows
+         expected: (6362620, 6362620)
+         actual  : (6362620, 6362620)
+  [PASS] F2 Same content: order-independent checksum of every Gold row is identical
+         expected: -9923872335554797090153
+         actual  : -9923872335554797090153
+  [PASS] F3 Same number of rows in train, validation and test
+         expected: {'test': 90829, 'train': 6061807, 'validation': 209984}
+         actual  : {'test': 90829, 'train': 6061807, 'validation': 209984}
+  [PASS] F4 Both layouts have the three split folders
+         expected: ['split=test', 'split=train', 'split=validation']
+         actual  : ['split=test', 'split=train', 'split=validation']
+  [PASS] F5 Round-robin layout has the same three split folders
+         expected: ['split=test', 'split=train', 'split=validation']
+         actual  : ['split=test', 'split=train', 'split=validation']
+
+=== G) BENCHMARK LOGS ARE TRUSTWORTHY ===
+  [PASS] G1 Every logged run reconciled (Bronze = Silver + quarantined + duplicates)
+         expected: []
+         actual  : []
+  [PASS] G2 Stage times add up: end to end = Bronze + Silver + Gold (within 0.05 s)
+         expected: []
+         actual  : []
+  [PASS] G3 At least 3 runs on 4 cores for the baseline and for the round-robin Gold
+         expected: >= 3 and >= 3
+         actual  : 4 and 4
+  [PASS] G4 Each scalability run sampled the intended share of the rows (within 1 point)
+         expected: []
+         actual  : []
+
+=== H) ML OUTPUT VALIDATION ===
+  [PASS] H1 Spark-side search finds the frozen thresholds, confusion matrices and AUCs
+         expected: True
+         actual  : True
+  [PASS] H2 Test scores used the thresholds frozen on validation (no tuning on test)
+         expected: {'logistic_regression': 0.9615581596459946, 'random_forest': 0.5758893764512799}
+         actual  : {'logistic_regression': 0.9615581596459946, 'random_forest': 0.5758893764512799}
+  [PASS] H3 Test confusion matrices add up to the number of test rows
+         expected: {'logistic_regression': 90829, 'random_forest': 90829}
+         actual  : {'logistic_regression': 90829, 'random_forest': 90829}
+  [PASS] H4 Per-type validation results cover every validation fraud exactly once
+         expected: {'logistic_regression': 1286, 'random_forest': 1286}
+         actual  : {'logistic_regression': 1286, 'random_forest': 1286}
+  [PASS] H5 Random Forest feature importances add up to 1
+         expected: 1.0 (within 0.0001)
+         actual  : 1.000000
+
+=== I) DISTRIBUTED EXECUTION (static check of the code) ===
+  [PASS] I1 No pandas, no toPandas() and no Python UDF in the other 14 scripts
+         expected: {}
+         actual  : {}
+  [INFO] I2 collect() calls per script (all return small results; the one larger case is script 04, 209,984 validation predictions, which script 14 repeats on Spark)
+         expected: (for the report)
+         actual  : {"03_prepare_features.py": 1, "04_train_fraud_models.py": 1, "05_sanity_check_rule.py": 1, "06_evaluate_model.py": 1, "07_sql_analyses.py": 2, "08_export_samples.py": 1, "10_medallion_benchmark.py": 2, "11_pipeline_tests.py": 7, "12_shuffle_aqe_experiment.py": 1, "13_join_pruning_cache_experiment.py": 7, "14_ml_evaluation_spark.py": 3}
+
+=== J) STORAGE AND PARTITIONING ===
+  [PASS] J1 Every data file in the four layers is Parquet (no CSV or other format)
+         expected: []
+         actual  : []
+  [PASS] J2 Silver is partitioned by type with valid type values only
+         expected: type folders, all valid, at least 2
+         actual  : ['CASH_IN', 'CASH_OUT', 'DEBIT', 'PAYMENT', 'TRANSFER']
+  [INFO] J3 Storage footprint of the last baseline run (MiB, Parquet snappy)
+         expected: (for the report)
+         actual  : CSV 470.7, Bronze 255.5, Silver 247.7, Gold 251.4
+
+=== SUMMARY ===
+  PASS     F1   Baseline Gold and round-robin Gold both hold exactly the Silver rows
+  PASS     F2   Same content: order-independent checksum of every Gold row is identical
+  PASS     F3   Same number of rows in train, validation and test
+  PASS     F4   Both layouts have the three split folders
+  PASS     F5   Round-robin layout has the same three split folders
+  PASS     G1   Every logged run reconciled (Bronze = Silver + quarantined + duplicates)
+  PASS     G2   Stage times add up: end to end = Bronze + Silver + Gold (within 0.05 s)
+  PASS     G3   At least 3 runs on 4 cores for the baseline and for the round-robin Gold
+  PASS     G4   Each scalability run sampled the intended share of the rows (within 1 point)
+  PASS     H1   Spark-side search finds the frozen thresholds, confusion matrices and AUCs
+  PASS     H2   Test scores used the thresholds frozen on validation (no tuning on test)
+  PASS     H3   Test confusion matrices add up to the number of test rows
+  PASS     H4   Per-type validation results cover every validation fraud exactly once
+  PASS     H5   Random Forest feature importances add up to 1
+  PASS     I1   No pandas, no toPandas() and no Python UDF in the other 14 scripts
+  INFO     I2   collect() calls per script (all return small results; the one larger case is script 04, 209,984 validation pre
+  PASS     J1   Every data file in the four layers is Parquet (no CSV or other format)
+  PASS     J2   Silver is partitioned by type with valid type values only
+  INFO     J3   Storage footprint of the last baseline run (MiB, Parquet snappy)
+
+  17 passed, 0 failed, 0 skipped, 2 info   ->  saved results/phase3_tests.csv

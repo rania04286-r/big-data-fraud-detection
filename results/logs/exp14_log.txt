@@ -1,0 +1,67 @@
+﻿WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:47:37 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:47:37 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:47:37 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:47:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:47:37 INFO ResourceUtils: ==============================================================
+26/12/25 15:47:37 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:47:37 INFO ResourceUtils: ==============================================================
+26/12/25 15:47:37 INFO SparkContext: Submitted application: PaySimMlEvaluationSpark
+26/12/25 15:47:37 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:47:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:47:37 INFO Utils: Successfully started service 'sparkDriver' on port 39621.
+26/12/25 15:47:37 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:47:37 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:47:37 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:47:37 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:47:37 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:47:37 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-e73c7386-4fd3-41b0-924a-01aba0845a6f
+26/12/25 15:47:37 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:47:37 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:47:37 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:47:37 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:47:37 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:47:37 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:47:37 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:47:37 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:47:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:47:37 INFO Executor: Starting executor ID driver on host af777525ca49
+26/12/25 15:47:37 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:47:37 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:47:37 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:47:37 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:47:37 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 39217.
+26/12/25 15:47:37 INFO NettyBlockTransferService: Server created on af777525ca49:39217
+26/12/25 15:47:37 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:47:37 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, af777525ca49, 39217, None)
+26/12/25 15:47:37 INFO BlockManagerMasterEndpoint: Registering block manager af777525ca49:39217 with 2.8 GiB RAM, BlockManagerId(driver, af777525ca49, 39217, None)
+26/12/25 15:47:37 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, af777525ca49, 39217, None)
+26/12/25 15:47:37 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, af777525ca49, 39217, None)
+
+Validation split: 209,984 rows, 1,286 frauds (0.612%). Test split not used.
+
+=== 1) THRESHOLD CHECK ON SPARK (replaces the Phase 2 collect of all validation predictions) ===
+  logistic_regression  frozen 0.961558 | Spark 0.961558 | threshold SAME | confusion matrix SAME | F1 SAME | PR-AUC and ROC-AUC SAME (1.5 s, 1 row collected)
+  random_forest        frozen 0.575889 | Spark 0.575889 | threshold SAME | confusion matrix SAME | F1 SAME | PR-AUC and ROC-AUC SAME (1.3 s, 1 row collected)
+  Spark finds the frozen thresholds: YES
+
+=== 2) WHAT THE MODELS RELY ON (from the saved models, nothing retrained) ===
+  Random Forest importance (top 6):  log_amount_to_old_balance 0.416 | drains_origin 0.159 | log_old_balance_org 0.104 | type=PAYMENT 0.070 | log_amount 0.066 | type=TRANSFER 0.051
+  Logistic Regression coefficients:  origin_zero_balance +18.98 | type=PAYMENT -7.64 | type=CASH_IN -6.77 | drains_origin +6.57 | type=DEBIT -6.45 | type=TRANSFER +4.56
+
+=== 3) VALIDATION RESULTS BY TRANSACTION TYPE AND IN MONEY (frozen thresholds) ===
+  logistic_regression  frauds 1,286 | caught 967 | missed 319 | false alarms 301 | fraud money caught 82.5% | money in false alarms 66,146,072
+      CASH_OUT   frauds    643 precision 0.7808 recall 0.5816 (missed 269, false alarms 105)
+      TRANSFER   frauds    643 precision 0.7554 recall 0.9222 (missed 50, false alarms 192)
+  random_forest        frauds 1,286 | caught 1,286 | missed 0 | false alarms 1 | fraud money caught 100.0% | money in false alarms 253,805
+      CASH_OUT   frauds    643 precision 0.9984 recall 1.0 (missed 0, false alarms 1)
+      TRANSFER   frauds    643 precision 1.0 recall 1.0 (missed 0, false alarms 0)
+
+Saved: results/threshold_check_spark.json, rf_feature_importance.csv, lr_coefficients.csv, ml_validation_by_type.csv
+The largest collect() in this script returns 1 row (the threshold) or at most 5 rows (types).

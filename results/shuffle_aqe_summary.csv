@@ -1,0 +1,7 @@
+run_id,shuffle_partitions,aqe,median_seconds,min_seconds,max_seconds,median_tasks,median_shuffle_write_mib,change_vs_default_pct,identical_output,repeats,cores
+20261225_154244,200,on,11.027,10.998,11.922,21,880.0,0.0,True,3,4
+20261225_154244,200,off,12.161,11.298,13.241,214,878.9,10.3,True,3,4
+20261225_154244,64,off,10.375,9.831,10.963,78,876.5,-5.9,True,3,4
+20261225_154244,16,off,9.697,9.531,10.18,30,864.1,-12.1,True,3,4
+20261225_154244,8,off,9.896,9.736,10.713,22,855.6,-10.3,True,3,4
+20261225_154244,8,on,9.678,9.332,10.728,22,855.6,-12.2,True,3,4

@@ -1,0 +1,15 @@
+feature,coefficient
+origin_zero_balance,18.978614
+type=PAYMENT,-7.640877
+type=CASH_IN,-6.768461
+drains_origin,6.5739
+type=DEBIT,-6.453391
+type=TRANSFER,4.557983
+type=CASH_OUT,3.333489
+log_old_balance_org,1.494438
+hour_sin,1.108307
+log_amount,-0.967453
+log_amount_to_old_balance,-0.888138
+hour_cos,0.781814
+log_old_balance_dest,-0.097005
+dest_zero_balance,-0.053562

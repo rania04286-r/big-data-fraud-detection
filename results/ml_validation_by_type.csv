@@ -1,0 +1,11 @@
+model,type,rows,frauds,tp,fp,fn,precision,recall,fraud_amount,fraud_amount_caught,false_alarm_amount
+logistic_regression,CASH_IN,47574,0,0,0,0,,,0.0,0.0,0.0
+logistic_regression,CASH_OUT,66917,643,374,105,269,0.7808,0.5816,846760815.37,721004242.97,7839605.79
+logistic_regression,DEBIT,1741,0,0,0,0,,,0.0,0.0,0.0
+logistic_regression,PAYMENT,74514,0,0,4,0,0.0,,0.0,0.0,5.02
+logistic_regression,TRANSFER,19238,643,593,192,50,0.7554,0.9222,853233650.96,682331316.89,58306461.42
+random_forest,CASH_IN,47574,0,0,0,0,,,0.0,0.0,0.0
+random_forest,CASH_OUT,66917,643,643,1,0,0.9984,1.0,846760815.37,846760815.37,253804.94
+random_forest,DEBIT,1741,0,0,0,0,,,0.0,0.0,0.0
+random_forest,PAYMENT,74514,0,0,0,0,,,0.0,0.0,0.0
+random_forest,TRANSFER,19238,643,643,0,0,1.0,1.0,853233650.96,853233650.96,0.0

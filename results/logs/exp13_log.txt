@@ -1,0 +1,97 @@
+﻿WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:46:26 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:46:26 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:46:26 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:46:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:46:26 INFO ResourceUtils: ==============================================================
+26/12/25 15:46:26 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:46:26 INFO ResourceUtils: ==============================================================
+26/12/25 15:46:26 INFO SparkContext: Submitted application: PaySimJoinPruningCacheExperiment
+26/12/25 15:46:26 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:46:26 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:46:26 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:46:26 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:46:26 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:46:26 INFO Utils: Successfully started service 'sparkDriver' on port 38255.
+26/12/25 15:46:26 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:46:26 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:46:26 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:46:26 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:46:26 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:46:26 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-0bce1b98-c655-4228-80ec-ed570ab3596d
+26/12/25 15:46:26 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:46:27 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:46:27 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:46:27 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:46:27 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:46:27 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:46:27 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:46:27 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:46:27 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:46:27 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:46:27 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:46:27 INFO Executor: Starting executor ID driver on host eb1b0935568e
+26/12/25 15:46:27 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:46:27 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:46:27 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:46:27 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:46:27 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46027.
+26/12/25 15:46:27 INFO NettyBlockTransferService: Server created on eb1b0935568e:46027
+26/12/25 15:46:27 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:46:27 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, eb1b0935568e, 46027, None)
+26/12/25 15:46:27 INFO BlockManagerMasterEndpoint: Registering block manager eb1b0935568e:46027 with 2.8 GiB RAM, BlockManagerId(driver, eb1b0935568e, 46027, None)
+26/12/25 15:46:27 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, eb1b0935568e, 46027, None)
+26/12/25 15:46:27 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, eb1b0935568e, 46027, None)
+
+Master local[4] | cores 4 | driver memory 5g | repeats 3
+
+=== A) JOIN STRATEGY (fraud transfers joined to accounts that cash out) ===
+  small side 4,097 rows (fraud transfers) | big side 2,236,357 rows (accounts with a cash-out)
+  repeat 1 shuffle    SortMergeJoin      matched 1     1.51 s | shuffle write 37.2 MiB | tasks 14
+  repeat 1 broadcast  BroadcastHashJoin  matched 1     1.28 s | shuffle write 37.1 MiB | tasks 14
+  repeat 2 broadcast  BroadcastHashJoin  matched 1     1.27 s | shuffle write 37.1 MiB | tasks 14
+  repeat 2 shuffle    SortMergeJoin      matched 1     1.47 s | shuffle write 37.2 MiB | tasks 14
+  repeat 3 shuffle    SortMergeJoin      matched 1     1.42 s | shuffle write 37.2 MiB | tasks 14
+  repeat 3 broadcast  BroadcastHashJoin  matched 1     1.23 s | shuffle write 37.1 MiB | tasks 14
+  both strategies give the same result: YES
+
+=== B) PARTITION PRUNING (all CASH_OUT rows, summed per step) ===
+  repeat 1 pruned_silver         0.26 s | scan: 3 file(s), 89.9 MiB, 2,237,500 rows | tasks 6
+      PartitionFilters: [isnotnull(type#25), (type#25 = CASH_OUT)]
+      PushedFilters: []
+  repeat 1 full_scan_bronze      0.37 s | scan: 4 file(s), 255.5 MiB, 6,362,620 rows | tasks 5
+      PartitionFilters: []
+      PushedFilters: [IsNotNull(type), EqualTo(type,CASH_OUT)]
+  repeat 2 full_scan_bronze      0.38 s | scan: 4 file(s), 255.5 MiB, 6,362,620 rows | tasks 5
+  repeat 2 pruned_silver         0.21 s | scan: 3 file(s), 89.9 MiB, 2,237,500 rows | tasks 6
+  repeat 3 pruned_silver         0.25 s | scan: 3 file(s), 89.9 MiB, 2,237,500 rows | tasks 6
+  repeat 3 full_scan_bronze      0.37 s | scan: 4 file(s), 255.5 MiB, 6,362,620 rows | tasks 5
+  both queries give the same result: YES
+
+=== C) CACHING (five queries on the Gold training split) ===
+  training rows: 6,061,807 (warm-up read, not recorded)
+  repeat 1 no_cache  five queries    3.52 s (q1 0.31 s, the other four 3.21 s) | parquet scans: 25 file(s), 1194.0 MiB
+  repeat 1 cache     five queries    4.19 s (q1 2.27 s, the other four 1.93 s) | parquet scans: 5 file(s), 238.8 MiB | cached size 105.8 MiB
+  repeat 2 cache     five queries    3.00 s (q1 1.57 s, the other four 1.42 s) | parquet scans: 5 file(s), 238.8 MiB | cached size 105.8 MiB
+  repeat 2 no_cache  five queries    2.39 s (q1 0.18 s, the other four 2.21 s) | parquet scans: 25 file(s), 1194.0 MiB
+  repeat 3 no_cache  five queries    2.75 s (q1 0.28 s, the other four 2.47 s) | parquet scans: 25 file(s), 1194.0 MiB
+  repeat 3 cache     five queries    2.83 s (q1 1.61 s, the other four 1.21 s) | parquet scans: 5 file(s), 238.8 MiB | cached size 105.8 MiB
+  both variants give the same answers: YES
+
+=== SUMMARY (median seconds of the repeats; range in brackets) ===
+  broadcast join vs shuffle join
+      shuffle                1.47 s (1.42 to 1.51) | files read 4 (111.5 MiB) | shuffle write 37.2 MiB | tasks 14
+      broadcast              1.27 s (1.23 to 1.28) | files read 4 (111.5 MiB) | shuffle write 37.1 MiB | tasks 14
+      change for 'broadcast' compared with 'shuffle': -13.4%
+  pruned scan vs full scan
+      full_scan_bronze       0.37 s (0.37 to 0.38) | files read 4 (255.5 MiB) | shuffle write 0.0 MiB | tasks 5
+      pruned_silver          0.25 s (0.21 to 0.26) | files read 3 (89.9 MiB) | shuffle write 0.1 MiB | tasks 6
+      change for 'pruned_silver' compared with 'full_scan_bronze': -32.6%
+  cache vs no cache (five queries)
+      no_cache               2.75 s (2.39 to 3.52) | files read 25 (1194.0 MiB) | shuffle write 28.6 MiB | tasks 28
+      cache                  3.00 s (2.83 to 4.19) | files read 5 (238.8 MiB) | shuffle write 28.6 MiB | tasks 32
+      change for 'cache' compared with 'no_cache': +9.0%
+
+Saved: results/exp13_join_pruning_cache.csv, exp13_summary.csv and exp13_plans.txt
+Single laptop, local mode: differences inside the range are noise.

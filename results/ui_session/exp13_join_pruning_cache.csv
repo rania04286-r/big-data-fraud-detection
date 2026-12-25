@@ -1,0 +1,7 @@
+run_id,part,variant,repeat,position_in_repeat,cores,seconds,scan_files,scan_mib,scan_rows,shuffle_write_mib,shuffle_read_mib,tasks,details
+20261225_163747,A_join,shuffle,1,1,4,1.482,4,111.5,2770409,37.2,37.2,14,"{""strategy"": ""SortMergeJoin"", ""matched"": 1}"
+20261225_163747,A_join,broadcast,1,2,4,1.361,4,111.5,2770409,37.1,37.1,14,"{""strategy"": ""BroadcastHashJoin"", ""matched"": 1}"
+20261225_163747,B_pruning,pruned_silver,1,1,4,0.251,3,89.9,2237500,0.1,0.1,6,"{""steps"": 743}"
+20261225_163747,B_pruning,full_scan_bronze,1,2,4,0.452,4,255.5,6362620,0.0,0.0,5,"{""steps"": 743}"
+20261225_163747,C_cache,no_cache,1,1,4,3.912,25,1194.0,30309035,28.6,28.6,28,"{""per_query_seconds"": {""q1 count and fraud sum"": 0.362, ""q2 by type"": 0.708, ""q3 by day"": 0.66, ""q4 means by label"": 0.561, ""q5 busiest receivers"": 1.621}}"
+20261225_163747,C_cache,cache,1,2,4,4.656,5,238.8,6061807,28.6,28.6,32,"{""per_query_seconds"": {""q1 count and fraud sum"": 2.419, ""q2 by type"": 0.533, ""q3 by day"": 0.286, ""q4 means by label"": 0.241, ""q5 busiest receivers"": 1.177}, ""cached_memory_mib"": 105.8, ""cached_disk_mib"": 0.0}"

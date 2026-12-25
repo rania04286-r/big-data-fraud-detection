@@ -1,0 +1,7 @@
+run_id,part,variant,median_seconds,min_seconds,max_seconds,median_scan_files,median_scan_mib,median_scan_rows,median_shuffle_write_mib,median_tasks,change_vs_reference_pct,same_result,repeats,cores
+20261225_154633,A_join,shuffle,1.465,1.418,1.515,4,111.5,2770409,37.2,14,0.0,True,3,4
+20261225_154633,A_join,broadcast,1.268,1.227,1.282,4,111.5,2770409,37.1,14,-13.4,True,3,4
+20261225_154633,B_pruning,full_scan_bronze,0.374,0.372,0.379,4,255.5,6362620,0.0,5,0.0,True,3,4
+20261225_154633,B_pruning,pruned_silver,0.252,0.207,0.26,3,89.9,2237500,0.1,6,-32.6,True,3,4
+20261225_154633,C_cache,no_cache,2.748,2.387,3.515,25,1194.0,30309035,28.6,28,0.0,True,3,4
+20261225_154633,C_cache,cache,2.995,2.825,4.194,5,238.8,6061807,28.6,32,9.0,True,3,4

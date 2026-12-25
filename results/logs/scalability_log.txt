@@ -1,0 +1,1056 @@
+﻿=== round 1, fraction 0.25, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:25:52 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:25:52 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:25:52 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:25:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:25:52 INFO ResourceUtils: ==============================================================
+26/12/25 15:25:52 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:25:52 INFO ResourceUtils: ==============================================================
+26/12/25 15:25:52 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:25:52 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:25:52 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:25:52 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:25:52 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:25:52 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:25:53 INFO Utils: Successfully started service 'sparkDriver' on port 40687.
+26/12/25 15:25:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:25:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:25:53 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:25:53 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:25:53 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:25:53 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-33b394b0-a001-40fd-9ac6-d909ccd4d98d
+26/12/25 15:25:53 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:25:53 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:25:53 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:25:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:25:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:25:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:25:53 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:25:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:25:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:25:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:25:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:25:53 INFO Executor: Starting executor ID driver on host acbb14c7379c
+26/12/25 15:25:53 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:25:53 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:25:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:25:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:25:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 33691.
+26/12/25 15:25:53 INFO NettyBlockTransferService: Server created on acbb14c7379c:33691
+26/12/25 15:25:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:25:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, acbb14c7379c, 33691, None)
+26/12/25 15:25:53 INFO BlockManagerMasterEndpoint: Registering block manager acbb14c7379c:33691 with 2.8 GiB RAM, BlockManagerId(driver, acbb14c7379c, 33691, None)
+26/12/25 15:25:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, acbb14c7379c, 33691, None)
+26/12/25 15:25:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, acbb14c7379c, 33691, None)
+
+Gold mode: split
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_split_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 11.8 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 10.1 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.4 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 12.7 s | shuffle write 202 MiB, read 202 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 11.8 s  ->  135,007 records/s
+  Silver           : 10.1 s
+  Gold             : 12.7 s
+  End to end       : 34.6 s  ->  45,990 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 63.1 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 4
+  Pipeline shuffle : write 391.4 MiB | read 391.4 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 1, fraction 0.25, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:27:01 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:27:01 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:27:01 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:27:01 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:27:01 INFO ResourceUtils: ==============================================================
+26/12/25 15:27:01 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:27:01 INFO ResourceUtils: ==============================================================
+26/12/25 15:27:01 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:27:01 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:27:01 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:27:01 INFO Utils: Successfully started service 'sparkDriver' on port 36433.
+26/12/25 15:27:01 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:27:01 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:27:01 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:27:01 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:27:01 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:27:01 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f4a03e34-0ace-48d0-823e-ea011bfce1bc
+26/12/25 15:27:01 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:27:01 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:27:01 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:27:01 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:27:01 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:27:01 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:27:01 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:27:01 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:27:01 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:27:02 INFO Executor: Starting executor ID driver on host a457cb41740f
+26/12/25 15:27:02 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:27:02 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:27:02 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:27:02 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:27:02 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46067.
+26/12/25 15:27:02 INFO NettyBlockTransferService: Server created on a457cb41740f:46067
+26/12/25 15:27:02 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:27:02 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, a457cb41740f, 46067, None)
+26/12/25 15:27:02 INFO BlockManagerMasterEndpoint: Registering block manager a457cb41740f:46067 with 2.8 GiB RAM, BlockManagerId(driver, a457cb41740f, 46067, None)
+26/12/25 15:27:02 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, a457cb41740f, 46067, None)
+26/12/25 15:27:02 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, a457cb41740f, 46067, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_25
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 12.0 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 10.0 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 12.1 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 16.9 s | shuffle write 217 MiB, read 217 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 12.0 s  ->  132,536 records/s
+  Silver           : 10.0 s
+  Gold             : 16.9 s
+  End to end       : 38.9 s  ->  40,932 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 77.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 24
+  Pipeline shuffle : write 406.9 MiB | read 406.9 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 1, fraction 0.5, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:28:17 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:28:17 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:28:17 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:28:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:28:17 INFO ResourceUtils: ==============================================================
+26/12/25 15:28:17 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:28:17 INFO ResourceUtils: ==============================================================
+26/12/25 15:28:17 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:28:17 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:28:17 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:28:17 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:28:17 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:28:17 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:28:17 INFO Utils: Successfully started service 'sparkDriver' on port 41089.
+26/12/25 15:28:17 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:28:17 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:28:17 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:28:17 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:28:17 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:28:18 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-77c83f65-68d3-47ff-8fe9-bc27b1f7d1ac
+26/12/25 15:28:18 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:28:18 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:28:18 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:28:18 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:28:18 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:28:18 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:28:18 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:28:18 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:28:18 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:28:18 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:28:18 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:28:18 INFO Executor: Starting executor ID driver on host f7927c7944e5
+26/12/25 15:28:18 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:28:18 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:28:18 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:28:18 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:28:18 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42427.
+26/12/25 15:28:18 INFO NettyBlockTransferService: Server created on f7927c7944e5:42427
+26/12/25 15:28:18 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:28:18 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, f7927c7944e5, 42427, None)
+26/12/25 15:28:18 INFO BlockManagerMasterEndpoint: Registering block manager f7927c7944e5:42427 with 2.8 GiB RAM, BlockManagerId(driver, f7927c7944e5, 42427, None)
+26/12/25 15:28:18 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, f7927c7944e5, 42427, None)
+26/12/25 15:28:18 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, f7927c7944e5, 42427, None)
+
+Gold mode: split
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_split_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 17.1 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 19.4 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.7 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 22.1 s | shuffle write 400 MiB, read 400 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 17.1 s  ->  185,636 records/s
+  Silver           : 19.4 s
+  Gold             : 22.1 s
+  End to end       : 58.6 s  ->  54,269 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 125.6 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 5
+  Pipeline shuffle : write 774.8 MiB | read 774.8 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 1, fraction 0.5, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:29:53 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:29:53 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:29:53 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:29:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:29:53 INFO ResourceUtils: ==============================================================
+26/12/25 15:29:53 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:29:53 INFO ResourceUtils: ==============================================================
+26/12/25 15:29:53 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:29:53 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:29:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:29:53 INFO Utils: Successfully started service 'sparkDriver' on port 46673.
+26/12/25 15:29:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:29:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:29:53 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:29:53 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:29:53 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:29:53 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1fa760b8-7f3b-46d9-892e-5c3bbf13ca3c
+26/12/25 15:29:53 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:29:53 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:29:53 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:29:53 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:29:53 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:29:53 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:29:53 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:29:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:29:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:29:53 INFO Executor: Starting executor ID driver on host 68a67bab6df0
+26/12/25 15:29:53 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:29:53 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:29:53 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:29:53 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@1026d5eb for default.
+26/12/25 15:29:53 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 42317.
+26/12/25 15:29:53 INFO NettyBlockTransferService: Server created on 68a67bab6df0:42317
+26/12/25 15:29:53 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:29:53 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 68a67bab6df0, 42317, None)
+26/12/25 15:29:53 INFO BlockManagerMasterEndpoint: Registering block manager 68a67bab6df0:42317 with 2.8 GiB RAM, BlockManagerId(driver, 68a67bab6df0, 42317, None)
+26/12/25 15:29:53 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 68a67bab6df0, 42317, None)
+26/12/25 15:29:53 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 68a67bab6df0, 42317, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_50
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 16.9 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 17.6 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 12.7 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 23.1 s | shuffle write 437 MiB, read 437 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 16.9 s  ->  187,939 records/s
+  Silver           : 17.6 s
+  Gold             : 23.1 s
+  End to end       : 57.6 s  ->  55,240 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 153.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 24
+  Pipeline shuffle : write 811.0 MiB | read 811.0 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 2, fraction 0.25, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:31:31 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:31:31 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:31:31 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:31:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:31:31 INFO ResourceUtils: ==============================================================
+26/12/25 15:31:31 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:31:31 INFO ResourceUtils: ==============================================================
+26/12/25 15:31:31 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:31:31 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:31:31 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:31:31 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:31:31 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:31:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:31:32 INFO Utils: Successfully started service 'sparkDriver' on port 33937.
+26/12/25 15:31:32 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:31:32 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:31:32 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:31:32 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:31:32 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:31:32 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f10932b2-387d-4811-918b-8f73f52b5a3d
+26/12/25 15:31:32 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:31:32 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:31:32 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:31:32 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:31:32 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:31:32 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:31:32 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:31:32 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:31:32 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:31:32 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:31:32 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:31:32 INFO Executor: Starting executor ID driver on host db1c085aedaa
+26/12/25 15:31:32 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:31:32 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:31:32 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:31:32 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:31:32 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43533.
+26/12/25 15:31:32 INFO NettyBlockTransferService: Server created on db1c085aedaa:43533
+26/12/25 15:31:32 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:31:32 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, db1c085aedaa, 43533, None)
+26/12/25 15:31:32 INFO BlockManagerMasterEndpoint: Registering block manager db1c085aedaa:43533 with 2.8 GiB RAM, BlockManagerId(driver, db1c085aedaa, 43533, None)
+26/12/25 15:31:32 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, db1c085aedaa, 43533, None)
+26/12/25 15:31:32 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, db1c085aedaa, 43533, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_25
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 13.1 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 9.5 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 12.4 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 19.2 s | shuffle write 217 MiB, read 217 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 13.1 s  ->  121,516 records/s
+  Silver           : 9.5 s
+  Gold             : 19.2 s
+  End to end       : 41.8 s  ->  38,076 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 77.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 24
+  Pipeline shuffle : write 406.9 MiB | read 406.9 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 2, fraction 0.25, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:32:47 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:32:47 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:32:47 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:32:47 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:32:47 INFO ResourceUtils: ==============================================================
+26/12/25 15:32:47 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:32:47 INFO ResourceUtils: ==============================================================
+26/12/25 15:32:47 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:32:47 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:32:47 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:32:47 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:32:47 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:32:47 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:32:48 INFO Utils: Successfully started service 'sparkDriver' on port 38063.
+26/12/25 15:32:48 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:32:48 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:32:48 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:32:48 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:32:48 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:32:48 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f41304a4-de2e-488d-b2de-832cac43241c
+26/12/25 15:32:48 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:32:48 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:32:48 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:32:48 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:32:48 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:32:48 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:32:48 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:32:48 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:32:48 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:32:48 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:32:48 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:32:48 INFO Executor: Starting executor ID driver on host 8b53c59f0bc6
+26/12/25 15:32:48 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:32:48 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:32:48 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:32:48 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@53d3eb93 for default.
+26/12/25 15:32:48 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41937.
+26/12/25 15:32:48 INFO NettyBlockTransferService: Server created on 8b53c59f0bc6:41937
+26/12/25 15:32:48 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:32:48 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8b53c59f0bc6, 41937, None)
+26/12/25 15:32:48 INFO BlockManagerMasterEndpoint: Registering block manager 8b53c59f0bc6:41937 with 2.8 GiB RAM, BlockManagerId(driver, 8b53c59f0bc6, 41937, None)
+26/12/25 15:32:48 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8b53c59f0bc6, 41937, None)
+26/12/25 15:32:48 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8b53c59f0bc6, 41937, None)
+
+Gold mode: split
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_split_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 13.5 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 12.4 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.5 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 10.0 s | shuffle write 202 MiB, read 202 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 13.4 s  ->  118,445 records/s
+  Silver           : 12.4 s
+  Gold             : 10.1 s
+  End to end       : 35.9 s  ->  44,363 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 63.1 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 4
+  Pipeline shuffle : write 391.4 MiB | read 391.4 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 2, fraction 0.5, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:33:55 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:33:55 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:33:55 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:33:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:33:55 INFO ResourceUtils: ==============================================================
+26/12/25 15:33:55 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:33:55 INFO ResourceUtils: ==============================================================
+26/12/25 15:33:55 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:33:55 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:33:55 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:33:55 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:33:55 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:33:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:33:55 INFO Utils: Successfully started service 'sparkDriver' on port 37611.
+26/12/25 15:33:56 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:33:56 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:33:56 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:33:56 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:33:56 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:33:56 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-ac697b5d-df45-46b7-9bf1-e73f94cd5134
+26/12/25 15:33:56 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:33:56 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:33:56 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:33:56 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:33:56 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:33:56 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:33:56 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:33:56 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:33:56 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:33:56 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:33:56 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:33:56 INFO Executor: Starting executor ID driver on host 59f5274e64d0
+26/12/25 15:33:56 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:33:56 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:33:56 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:33:56 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@53d3eb93 for default.
+26/12/25 15:33:56 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37263.
+26/12/25 15:33:56 INFO NettyBlockTransferService: Server created on 59f5274e64d0:37263
+26/12/25 15:33:56 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:33:56 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 59f5274e64d0, 37263, None)
+26/12/25 15:33:56 INFO BlockManagerMasterEndpoint: Registering block manager 59f5274e64d0:37263 with 2.8 GiB RAM, BlockManagerId(driver, 59f5274e64d0, 37263, None)
+26/12/25 15:33:56 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 59f5274e64d0, 37263, None)
+26/12/25 15:33:56 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 59f5274e64d0, 37263, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_50
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 17.6 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 16.2 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.6 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 23.0 s | shuffle write 437 MiB, read 437 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 17.6 s  ->  181,300 records/s
+  Silver           : 16.2 s
+  Gold             : 22.9 s
+  End to end       : 56.7 s  ->  56,136 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 153.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 24
+  Pipeline shuffle : write 811.0 MiB | read 811.0 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 2, fraction 0.5, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:35:29 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:35:29 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:35:29 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:35:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:35:29 INFO ResourceUtils: ==============================================================
+26/12/25 15:35:29 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:35:29 INFO ResourceUtils: ==============================================================
+26/12/25 15:35:29 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:35:29 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:35:29 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:35:29 INFO Utils: Successfully started service 'sparkDriver' on port 36709.
+26/12/25 15:35:29 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:35:29 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:35:29 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:35:29 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:35:29 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:35:29 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-36c12acd-c4d9-4861-adf5-36702e68253c
+26/12/25 15:35:29 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:35:29 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:35:29 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:35:29 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:35:29 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:35:29 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:35:29 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:35:29 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:35:29 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:35:30 INFO Executor: Starting executor ID driver on host dad10c920db9
+26/12/25 15:35:30 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:35:30 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:35:30 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:35:30 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:35:30 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 36309.
+26/12/25 15:35:30 INFO NettyBlockTransferService: Server created on dad10c920db9:36309
+26/12/25 15:35:30 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:35:30 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, dad10c920db9, 36309, None)
+26/12/25 15:35:30 INFO BlockManagerMasterEndpoint: Registering block manager dad10c920db9:36309 with 2.8 GiB RAM, BlockManagerId(driver, dad10c920db9, 36309, None)
+26/12/25 15:35:30 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, dad10c920db9, 36309, None)
+26/12/25 15:35:30 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, dad10c920db9, 36309, None)
+
+Gold mode: split
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_split_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 16.9 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 14.6 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 12.1 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 25.3 s | shuffle write 400 MiB, read 400 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 16.9 s  ->  188,607 records/s
+  Silver           : 14.6 s
+  Gold             : 25.3 s
+  End to end       : 56.8 s  ->  56,067 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 125.6 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 5
+  Pipeline shuffle : write 774.8 MiB | read 774.8 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 3, fraction 0.25, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:37:02 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:37:02 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:37:02 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:37:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:37:02 INFO ResourceUtils: ==============================================================
+26/12/25 15:37:02 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:37:02 INFO ResourceUtils: ==============================================================
+26/12/25 15:37:02 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:37:02 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:37:02 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:37:02 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:37:02 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:37:02 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:37:03 INFO Utils: Successfully started service 'sparkDriver' on port 33543.
+26/12/25 15:37:03 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:37:03 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:37:03 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:37:03 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:37:03 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:37:03 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-f1e8a34d-9598-4d0b-b799-98196e4b3b4f
+26/12/25 15:37:03 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:37:03 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:37:03 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:37:03 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:37:03 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:37:03 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:37:03 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:37:03 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:37:03 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:37:03 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:37:03 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:37:03 INFO Executor: Starting executor ID driver on host b1de92117611
+26/12/25 15:37:03 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:37:03 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:37:03 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:37:03 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:37:03 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 44085.
+26/12/25 15:37:03 INFO NettyBlockTransferService: Server created on b1de92117611:44085
+26/12/25 15:37:03 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:37:03 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b1de92117611, 44085, None)
+26/12/25 15:37:03 INFO BlockManagerMasterEndpoint: Registering block manager b1de92117611:44085 with 2.8 GiB RAM, BlockManagerId(driver, b1de92117611, 44085, None)
+26/12/25 15:37:03 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b1de92117611, 44085, None)
+26/12/25 15:37:03 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b1de92117611, 44085, None)
+
+Gold mode: split
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_split_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 14.2 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 14.2 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.2 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 11.3 s | shuffle write 202 MiB, read 202 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 14.2 s  ->  112,585 records/s
+  Silver           : 14.2 s
+  Gold             : 11.3 s
+  End to end       : 39.7 s  ->  40,158 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 63.1 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 4
+  Pipeline shuffle : write 391.4 MiB | read 391.4 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 3, fraction 0.25, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:38:16 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:38:16 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:38:16 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:38:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:38:16 INFO ResourceUtils: ==============================================================
+26/12/25 15:38:16 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:38:16 INFO ResourceUtils: ==============================================================
+26/12/25 15:38:16 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:38:16 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:38:16 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:38:16 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:38:16 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:38:16 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:38:17 INFO Utils: Successfully started service 'sparkDriver' on port 34015.
+26/12/25 15:38:17 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:38:17 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:38:17 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:38:17 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:38:17 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:38:17 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-7f4ebe34-dc53-4e32-baef-403e360744c2
+26/12/25 15:38:17 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:38:17 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:38:17 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:38:17 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:38:17 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:38:17 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:38:17 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:38:17 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:38:17 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:38:17 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:38:17 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:38:17 INFO Executor: Starting executor ID driver on host d1e10190b39d
+26/12/25 15:38:17 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:38:17 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:38:17 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:38:17 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:38:17 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 33999.
+26/12/25 15:38:17 INFO NettyBlockTransferService: Server created on d1e10190b39d:33999
+26/12/25 15:38:17 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:38:17 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, d1e10190b39d, 33999, None)
+26/12/25 15:38:17 INFO BlockManagerMasterEndpoint: Registering block manager d1e10190b39d:33999 with 2.8 GiB RAM, BlockManagerId(driver, d1e10190b39d, 33999, None)
+26/12/25 15:38:17 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, d1e10190b39d, 33999, None)
+26/12/25 15:38:17 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, d1e10190b39d, 33999, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_25
+Scalability run: 25% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_25
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 13.4 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 1,593,079
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 9.1 s | shuffle write 190 MiB, read 190 MiB, disk spill 0 MiB
+  Bronze 1,593,079 = Silver 1,593,079 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 10.9 s | shuffle write 98 MiB, read 98 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 14.1 s | shuffle write 217 MiB, read 217 MiB, disk spill 0 MiB
+  rows in Gold: 1,593,079 (must equal Silver: OK)
+    train      rows=1,518,089  frauds= 1,408
+    validation rows=   52,199  frauds=   341
+    test       rows=   22,791  frauds=   354
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4     560,885     398,270      1.41
+  repartition(8)  round-robin                 8     199,136     199,135      1.00
+  repartition(8, type)                        8     694,049     199,135      3.49
+  repartition(8, step)                        8     249,330     199,135      1.25
+  repartition(8, nameDest)                    8     201,057     199,135      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 13.4 s  ->  119,064 records/s
+  Silver           : 9.1 s
+  Gold             : 14.1 s
+  End to end       : 36.6 s  ->  43,551 records/s
+  Storage          : CSV 470.7 MiB | Bronze 66.6 MiB | Silver 62.9 MiB | Gold 77.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 5 | Silver naive 1000 (avg 71.4 KiB each) | Gold 24
+  Pipeline shuffle : write 406.9 MiB | read 406.9 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 3, fraction 0.5, Gold mode split ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:39:26 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:39:26 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:39:26 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:39:26 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:39:26 INFO ResourceUtils: ==============================================================
+26/12/25 15:39:26 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:39:26 INFO ResourceUtils: ==============================================================
+26/12/25 15:39:26 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:39:26 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:39:26 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:39:26 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:39:26 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:39:26 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:39:27 INFO Utils: Successfully started service 'sparkDriver' on port 35671.
+26/12/25 15:39:27 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:39:27 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:39:27 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:39:27 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:39:27 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:39:27 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1b7d85f4-1d9d-414f-9e9c-9a0cb5638e93
+26/12/25 15:39:27 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:39:27 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:39:27 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:39:27 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:39:27 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:39:27 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:39:27 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:39:27 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:39:27 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:39:27 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:39:27 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:39:27 INFO Executor: Starting executor ID driver on host 9122005598b8
+26/12/25 15:39:27 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:39:27 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:39:27 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:39:27 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@53d3eb93 for default.
+26/12/25 15:39:27 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 36465.
+26/12/25 15:39:27 INFO NettyBlockTransferService: Server created on 9122005598b8:36465
+26/12/25 15:39:27 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:39:27 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 9122005598b8, 36465, None)
+26/12/25 15:39:27 INFO BlockManagerMasterEndpoint: Registering block manager 9122005598b8:36465 with 2.8 GiB RAM, BlockManagerId(driver, 9122005598b8, 36465, None)
+26/12/25 15:39:27 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 9122005598b8, 36465, None)
+26/12/25 15:39:27 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 9122005598b8, 36465, None)
+
+Gold mode: split
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_split_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 15.7 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 14.5 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 11.4 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 17.7 s | shuffle write 400 MiB, read 400 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 15.7 s  ->  203,310 records/s
+  Silver           : 14.5 s
+  Gold             : 17.7 s
+  End to end       : 47.9 s  ->  66,482 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 125.6 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 5
+  Pipeline shuffle : write 774.8 MiB | read 774.8 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json
+=== round 3, fraction 0.5, Gold mode roundrobin ===
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/25 15:40:49 INFO SparkContext: Running Spark version 4.1.3
+26/12/25 15:40:49 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:40:49 INFO SparkContext: Java version 17.0.20.1+1
+26/12/25 15:40:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/25 15:40:49 INFO ResourceUtils: ==============================================================
+26/12/25 15:40:49 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/25 15:40:49 INFO ResourceUtils: ==============================================================
+26/12/25 15:40:49 INFO SparkContext: Submitted application: PaySimMedallionBenchmark
+26/12/25 15:40:49 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:40:49 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:40:49 INFO Utils: Successfully started service 'sparkDriver' on port 45299.
+26/12/25 15:40:49 INFO SparkEnv: Registering MapOutputTracker
+26/12/25 15:40:49 INFO SparkEnv: Registering BlockManagerMaster
+26/12/25 15:40:49 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/25 15:40:49 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/25 15:40:49 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/25 15:40:49 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-7f7dc462-0321-4354-8b4b-a48699fc2d7c
+26/12/25 15:40:49 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/25 15:40:49 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/25 15:40:49 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/25 15:40:49 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/25 15:40:49 INFO ResourceProfile: Limiting resource is cpu
+26/12/25 15:40:49 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/25 15:40:49 INFO SecurityManager: Changing view acls to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing modify acls to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing view acls groups to: spark
+26/12/25 15:40:49 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/25 15:40:49 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/25 15:40:49 INFO Executor: Starting executor ID driver on host 205202e3b430
+26/12/25 15:40:49 INFO Executor: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/25 15:40:49 INFO Executor: Java version 17.0.20.1+1
+26/12/25 15:40:49 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/25 15:40:49 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7f961775 for default.
+26/12/25 15:40:49 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38639.
+26/12/25 15:40:49 INFO NettyBlockTransferService: Server created on 205202e3b430:38639
+26/12/25 15:40:49 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/25 15:40:49 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 205202e3b430, 38639, None)
+26/12/25 15:40:49 INFO BlockManagerMasterEndpoint: Registering block manager 205202e3b430:38639 with 2.8 GiB RAM, BlockManagerId(driver, 205202e3b430, 38639, None)
+26/12/25 15:40:49 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 205202e3b430, 38639, None)
+26/12/25 15:40:49 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 205202e3b430, 38639, None)
+
+Gold mode: roundrobin (8 round-robin partitions) -> data/processed/medallion_scale_roundrobin_50
+Scalability run: 50% of the input rows (seed 42) -> data/processed/medallion_scale_roundrobin_50
+Master: local[4] | cores: 4 | shuffle partitions: 200 | driver memory: 5g
+
+=== 1) BRONZE (CSV -> Parquet) ===
+  [1_bronze] 17.1 s | shuffle write 0 MiB, read 0 MiB, disk spill 0 MiB
+  rows in Bronze: 3,181,807
+
+=== 2) SILVER (validate, quarantine, deduplicate, partition by type) ===
+  [2_silver] 13.3 s | shuffle write 374 MiB, read 374 MiB, disk spill 0 MiB
+  Bronze 3,181,807 = Silver 3,181,807 + quarantined 0 + duplicates removed 0
+  reconciliation: OK - every input row is accounted for
+
+  Small-file experiment (naive write: AQE off, default shuffle partitions, partitionBy only)
+  [2b_silver_naive_experiment] 12.2 s | shuffle write 194 MiB, read 194 MiB, disk spill 0 MiB
+
+=== 3) GOLD (window features, chronological split, SQL aggregate) ===
+  [3_gold] 22.5 s | shuffle write 437 MiB, read 437 MiB, disk spill 0 MiB
+  rows in Gold: 3,181,807 (must equal Silver: OK)
+    train      rows=3,031,282  frauds= 2,741
+    validation rows=  105,020  frauds=   632
+    test       rows=   45,505  frauds=   679
+
+=== 4) PARTITION SKEW (8 partitions) ===
+  strategy                           partitions    max rows   mean rows  max/mean
+  as stored in Silver files                   4   1,000,000     795,452      1.26
+  repartition(8)  round-robin                 8     397,727     397,726      1.00
+  repartition(8, type)                        8   1,385,442     397,726      3.48
+  repartition(8, step)                        8     497,050     397,726      1.25
+  repartition(8, nameDest)                    8     402,055     397,726      1.01
+
+=== 5) SUMMARY ===
+  Bronze ingestion : 17.1 s  ->  185,745 records/s
+  Silver           : 13.3 s
+  Gold             : 22.5 s
+  End to end       : 52.9 s  ->  60,113 records/s
+  Storage          : CSV 470.7 MiB | Bronze 129.7 MiB | Silver 124.5 MiB | Gold 153.3 MiB
+  Parquet files    : Bronze 4 | Silver tuned 7 | Silver naive 1000 (avg 135.8 KiB each) | Gold 24
+  Pipeline shuffle : write 811.0 MiB | read 811.0 MiB | spill to disk 0.0 KiB (in-memory size 0.0 KiB)
+
+Saved: results/scalability_experiment.csv (one row added) and results/scalability_experiment_last.json

@@ -1,0 +1,125 @@
+{
+  "record": {
+    "timestamp": "2026-12-25T15:42:18",
+    "master": "local[4]",
+    "cores": 4,
+    "shuffle_partitions": "200",
+    "driver_memory": "5g",
+    "rows_bronze": 3181807,
+    "rows_silver": 3181807,
+    "rows_quarantine": 0,
+    "rows_duplicates_removed": 0,
+    "reconciled": true,
+    "t_bronze_s": 17.13,
+    "t_silver_s": 13.33,
+    "t_gold_s": 22.47,
+    "t_e2e_s": 52.93,
+    "bronze_records_per_s": 185745,
+    "e2e_records_per_s": 60113,
+    "csv_bytes": 493534783,
+    "bronze_bytes": 135994449,
+    "silver_bytes": 130549510,
+    "gold_bytes": 160796992,
+    "bronze_files": 4,
+    "silver_files": 7,
+    "silver_naive_files": 1000,
+    "silver_naive_bytes": 139105584,
+    "gold_files": 24,
+    "pipeline_shuffle_write_bytes": 850426238,
+    "pipeline_shuffle_read_bytes": 850442780,
+    "pipeline_disk_spill_bytes": 0,
+    "pipeline_memory_spilled_bytes": 0,
+    "gold_mode": "roundrobin",
+    "gold_partitions": 8,
+    "fraction": 0.5,
+    "input_rows_sampled": 3181807,
+    "skew_as_stored_in_Silver_files": 1.26,
+    "skew_repartition_8___round_robin": 1.0,
+    "skew_repartition_8__type": 3.48,
+    "skew_repartition_8__step": 1.25,
+    "skew_repartition_8__nameDest": 1.01
+  },
+  "stage_metrics": {
+    "1_bronze": {
+      "seconds": 17.13,
+      "ui": {
+        "shuffleReadBytes": 0,
+        "shuffleWriteBytes": 0,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0,
+        "inputBytes": 493793170,
+        "outputBytes": 135994449
+      }
+    },
+    "2_silver": {
+      "seconds": 13.33,
+      "ui": {
+        "shuffleReadBytes": 392640498,
+        "shuffleWriteBytes": 392640498,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0,
+        "inputBytes": 60988,
+        "outputBytes": 130550930
+      }
+    },
+    "2b_silver_naive_experiment": {
+      "seconds": 12.24,
+      "ui": {
+        "shuffleReadBytes": 203336172,
+        "shuffleWriteBytes": 203336172,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0,
+        "inputBytes": 30494,
+        "outputBytes": 139105584
+      }
+    },
+    "3_gold": {
+      "seconds": 22.47,
+      "ui": {
+        "shuffleReadBytes": 457802282,
+        "shuffleWriteBytes": 457785740,
+        "memoryBytesSpilled": 0,
+        "diskBytesSpilled": 0,
+        "inputBytes": 115680,
+        "outputBytes": 160801808
+      }
+    }
+  },
+  "skew_table": [
+    {
+      "strategy": "as stored in Silver files",
+      "partitions": 4,
+      "max_rows": 1000000,
+      "mean_rows": 795452,
+      "skew_ratio_max_over_mean": 1.26
+    },
+    {
+      "strategy": "repartition(8)  round-robin",
+      "partitions": 8,
+      "max_rows": 397727,
+      "mean_rows": 397726,
+      "skew_ratio_max_over_mean": 1.0
+    },
+    {
+      "strategy": "repartition(8, type)",
+      "partitions": 8,
+      "max_rows": 1385442,
+      "mean_rows": 397726,
+      "skew_ratio_max_over_mean": 3.48
+    },
+    {
+      "strategy": "repartition(8, step)",
+      "partitions": 8,
+      "max_rows": 497050,
+      "mean_rows": 397726,
+      "skew_ratio_max_over_mean": 1.25
+    },
+    {
+      "strategy": "repartition(8, nameDest)",
+      "partitions": 8,
+      "max_rows": 402055,
+      "mean_rows": 397726,
+      "skew_ratio_max_over_mean": 1.01
+    }
+  ]
+}

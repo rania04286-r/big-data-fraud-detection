@@ -20,6 +20,13 @@ The default mode "split" is the baseline (repartition by the 3-valued column spl
 repartitions Gold into 8 equal partitions before writing. It writes to its OWN folder
 (data/processed/medallion_roundrobin) and its OWN log (results/gold_experiment.csv), so the baseline layers
 and results/baseline_benchmark.csv are never touched.
+
+Phase 3 experiment (optional third argument), scalability on a fraction of the data:
+    spark-submit --master "local[4]" --driver-memory 5g src/10_medallion_benchmark.py <csv path> <mode> 0.25
+The third argument is a number above 0 and below 1. The raw input is sampled with a fixed seed (42) before Bronze,
+so the same rows are chosen every time. A fraction run writes to its OWN folder
+(data/processed/medallion_scale_<mode>_<percent>) and its OWN log (results/scalability_experiment.csv). Without the
+third argument (or with 1) the script behaves exactly as in Phase 2.
 """
 import csv
 import json
@@ -37,8 +44,13 @@ CSV_PATH = sys.argv[1] if len(sys.argv) > 1 else "data/raw/PS_20174392719_149120
 GOLD_MODE = sys.argv[2] if len(sys.argv) > 2 else "split"   # "split" = baseline, "roundrobin" = Phase 2 experiment
 if GOLD_MODE not in ("split", "roundrobin"):
     raise SystemExit("Second argument must be 'split' (baseline) or 'roundrobin' (experiment).")
+FRACTION = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0   # Phase 3: share of the input rows (scalability test)
+if not 0 < FRACTION <= 1:
+    raise SystemExit("Third argument must be a number above 0 and at most 1 (for example 0.25).")
 GOLD_RR_PARTITIONS = 8                                      # same number as SKEW_PARTITIONS, fixed for every core count
 ROOT = "data/processed/medallion" if GOLD_MODE == "split" else "data/processed/medallion_roundrobin"
+if FRACTION < 1.0:
+    ROOT = f"data/processed/medallion_scale_{GOLD_MODE}_{round(FRACTION * 100)}"
 BRONZE, QUARANTINE, SILVER = f"{ROOT}/bronze", f"{ROOT}/quarantine", f"{ROOT}/silver"
 GOLD, GOLD_AGG = f"{ROOT}/gold", f"{ROOT}/gold_fraud_by_type_day"
 NAIVE_SILVER = "/tmp/silver_naive_experiment"     # lives inside the container only, not on your disk
@@ -46,6 +58,8 @@ if GOLD_MODE == "split":
     LOG_CSV, LOG_JSON = "results/baseline_benchmark.csv", "results/baseline_benchmark_last.json"
 else:
     LOG_CSV, LOG_JSON = "results/gold_experiment.csv", "results/gold_experiment_last.json"
+if FRACTION < 1.0:
+    LOG_CSV, LOG_JSON = "results/scalability_experiment.csv", "results/scalability_experiment_last.json"
 SPLIT_CSV = "results/split_summary.csv"
 
 TRAIN_END_STEP, VAL_END_STEP = 500, 620           # same chronological split as 03_prepare_features.py
@@ -60,6 +74,8 @@ sc.setLogLevel("ERROR")
 CORES = sc.defaultParallelism                      # = N for --master local[N]
 SHUFFLE_PARTS = spark.conf.get("spark.sql.shuffle.partitions")
 print(f"\nGold mode: {GOLD_MODE}" + ("" if GOLD_MODE == "split" else f" ({GOLD_RR_PARTITIONS} round-robin partitions) -> {ROOT}"))
+if FRACTION < 1.0:
+    print(f"Scalability run: {FRACTION:.0%} of the input rows (seed 42) -> {ROOT}")
 print(f"Master: {sc.master} | cores: {CORES} | shuffle partitions: {SHUFFLE_PARTS} | "
       f"driver memory: {spark.conf.get('spark.driver.memory', '1g (default)')}")
 
@@ -139,6 +155,8 @@ schema = StructType([
 def bronze():
     raw = (spark.read.schema(schema).option("header", True).option("mode", "PERMISSIVE")
            .option("columnNameOfCorruptRecord", "_corrupt_record").csv(CSV_PATH))
+    if FRACTION < 1.0:
+        raw = raw.sample(withReplacement=False, fraction=FRACTION, seed=42)    # Phase 3 scalability test
     raw.withColumn("_ingest_ts", F.current_timestamp()).write.mode("overwrite").parquet(BRONZE)
 
 
@@ -257,7 +275,7 @@ split_rows = {r["split"]: (r["n"], r["frauds"]) for r in
 for name in ("train", "validation", "test"):
     n, fr = split_rows.get(name, (0, 0))
     print(f"    {name:<10} rows={n:>9,}  frauds={fr:>6,}")
-if os.path.exists(SPLIT_CSV):
+if FRACTION == 1.0 and os.path.exists(SPLIT_CSV):
     with open(SPLIT_CSV) as f:
         expected = {r["split"]: (int(r["rows"]), int(r["frauds"])) for r in csv.DictReader(f)}
     same = all(split_rows.get(k) == v for k, v in expected.items())
@@ -333,9 +351,12 @@ record = {
     "pipeline_shuffle_write_bytes": shuffle_w, "pipeline_shuffle_read_bytes": shuffle_r,
     "pipeline_disk_spill_bytes": spill_d, "pipeline_memory_spilled_bytes": spill_m,
 }
-if GOLD_MODE != "split":
-    record["gold_mode"] = GOLD_MODE                 # only in the experiment log, so the baseline header is unchanged
-    record["gold_partitions"] = GOLD_RR_PARTITIONS
+if GOLD_MODE != "split" or FRACTION < 1.0:
+    record["gold_mode"] = GOLD_MODE                 # only in the experiment logs, so the baseline header is unchanged
+    record["gold_partitions"] = GOLD_RR_PARTITIONS if GOLD_MODE == "roundrobin" else None
+if FRACTION < 1.0:
+    record["fraction"] = FRACTION
+    record["input_rows_sampled"] = n_bronze
 for r in skew_rows:
     key = "skew_" + "".join(c if c.isalnum() else "_" for c in r["strategy"]).strip("_")
     record[key] = r["skew_ratio_max_over_mean"]
